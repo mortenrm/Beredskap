@@ -47,7 +47,7 @@ Regnestykket forutsetter at du holder igjen 20–30 % til å kjøre bilen til et
 - Prioriter: først fryser og kjøleskap (de trenger bare å gå noen timer i døgnet), så lading av telefoner, lykter og radio, så varme der det monner mest.
 - Varmepumpa er det smarteste du kan drive: hver kilowattime fra bilen blir to til fire kilowattimer varme. Sjekk startstrømmen, de fleste inverterpumper starter mykt og går fint på 16 A. Pumpa må da kobles til bilen med egen ledning, ikke gjennom husets anlegg.
 - Vedovnen tar fortsatt grunnvarmen. Bilen tar maten, lyset og kommunikasjonen.
-- Hold bilen ladet over 80 % når det er varslet uvær, og la den stå ute med fri eksos fra ingenting: elbilen kan trygt stå i garasjen og levere strøm, i motsetning til aggregatet.
+- Hold bilen ladet over 80 % når det er varslet uvær. Elbilen har ingen eksos og kan trygt stå i garasjen og levere strøm, i motsetning til aggregatet.
 - Kjør til hurtiglader i nabobygda når batteriet nærmer seg 30 %, om strømmen er borte lenge. 84 kWh fylt opp én gang til er en ny uke.
 
 ## Vann og toalett uten vann

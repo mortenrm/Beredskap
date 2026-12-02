@@ -3510,7 +3510,17 @@ self.addEventListener('fetch', (e) => {
         function bindSyncEvents() {
             visSynkKnapp();
             document.getElementById('btn-sync-top').onclick = () => syncNow({ stille: false });
-            document.getElementById('btn-synk-naa').onclick = () => syncNow({ stille: false });
+            document.getElementById('btn-synk-naa').onclick = () => {
+                // «Synk nå» med utfylte, ulagrede felter: lagre først, så synker lagringen selv
+                const url = document.getElementById('input-synk-url').value.trim().replace(/\/+$/, '');
+                const key = document.getElementById('input-synk-nokkel').value.trim();
+                const o = synkOppsett(true);
+                if (url && key && (url !== (o.url || '') || key !== (o.key || ''))) {
+                    document.getElementById('btn-save-synk').click();
+                    return;
+                }
+                syncNow({ stille: false });
+            };
             document.getElementById('btn-toggle-synk-nokkel').onclick = () => {
                 const inp = document.getElementById('input-synk-nokkel');
                 inp.type = inp.type === 'password' ? 'text' : 'password';

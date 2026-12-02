@@ -1205,13 +1205,18 @@
                 <select id="category-filter" class="select-field" aria-label="Filtrer på kategori">
                     <option value="all">Alle kategorier</option>
                     <option value="Vann">Vann</option>
+                    <option value="Drikke">Drikke</option>
                     <option value="Hermetikk">Hermetikk</option>
                     <option value="Tørrvarer">Tørrvarer</option>
                     <option value="Frysetørket">Frysetørket</option>
+                    <option value="Fryser">Fryser</option>
+                    <option value="Olje & fett">Olje &amp; fett</option>
+                    <option value="Snacks & søtt">Snacks &amp; søtt</option>
                     <option value="Medisin & Førstehjelp">Medisin &amp; Førstehjelp</option>
-                    <option value="Energi & Lys">Energi &amp; Lys</option>
                     <option value="Hygiene">Hygiene</option>
+                    <option value="Energi & Lys">Energi &amp; Lys</option>
                     <option value="Utstyr">Utstyr</option>
+                    <option value="Dyrefôr">Dyrefôr</option>
                     <option value="Annet">Annet</option>
                 </select>
 
@@ -1312,13 +1317,18 @@
                     <label for="input-category" class="form-label">Kategori</label>
                     <select id="input-category" class="select-field">
                         <option value="Vann">Vann</option>
+                        <option value="Drikke">Drikke</option>
                         <option value="Hermetikk">Hermetikk</option>
                         <option value="Tørrvarer">Tørrvarer</option>
                         <option value="Frysetørket">Frysetørket</option>
+                        <option value="Fryser">Fryser</option>
+                        <option value="Olje & fett">Olje &amp; fett</option>
+                        <option value="Snacks & søtt">Snacks &amp; søtt</option>
                         <option value="Medisin & Førstehjelp">Medisin &amp; Førstehjelp</option>
-                        <option value="Energi & Lys">Energi &amp; Lys</option>
                         <option value="Hygiene">Hygiene</option>
+                        <option value="Energi & Lys">Energi &amp; Lys</option>
                         <option value="Utstyr">Utstyr</option>
+                        <option value="Dyrefôr">Dyrefôr</option>
                         <option value="Annet">Annet</option>
                     </select>
                 </div>
@@ -1703,8 +1713,8 @@
         const DEFAULT_MODELS = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.5-flash-lite'];
 
         const VALID_CATEGORIES = [
-            'Vann', 'Hermetikk', 'Tørrvarer', 'Frysetørket',
-            'Medisin & Førstehjelp', 'Energi & Lys', 'Hygiene', 'Utstyr', 'Annet'
+            'Vann', 'Drikke', 'Hermetikk', 'Tørrvarer', 'Frysetørket', 'Fryser', 'Olje & fett', 'Snacks & søtt',
+            'Medisin & Førstehjelp', 'Hygiene', 'Energi & Lys', 'Utstyr', 'Dyrefôr', 'Annet'
         ];
         const VALID_UNITS = ['stk', 'bokser', 'pakker', 'poser', 'liter', 'kg'];
 
@@ -2122,7 +2132,7 @@
 Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
 {
   "name": "Kort norsk varenavn (f.eks. Hermetiske bønner, 5L Vanndunk)",
-  "category": "En av: Vann, Hermetikk, Tørrvarer, Frysetørket, Medisin & Førstehjelp, Energi & Lys, Hygiene, Utstyr, Annet",
+  "category": "En av: Vann, Drikke, Hermetikk, Tørrvarer, Frysetørket, Fryser, Olje & fett, Snacks & søtt, Medisin & Førstehjelp, Hygiene, Energi & Lys, Utstyr, Dyrefôr, Annet",
   "quantity": 1,
   "unit": "En av: stk, bokser, pakker, poser, liter, kg",
   "expiryDate": "YYYY-MM-DD hvis synlig best før / utløpsdato på bildet, ellers tom streng",
@@ -2903,7 +2913,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 const swCode = `// Service worker for beredskapslageret.
 // Nett først, cache som reserve: en ny index.html vises med en gang den er lastet opp,
 // og appen virker fortsatt uten nett med sist kjente versjon.
-const CACHE_NAME = 'beredskapslager-v9';
+const CACHE_NAME = 'beredskapslager-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -3084,9 +3094,14 @@ self.addEventListener('fetch', (e) => {
         function gjettKategori(navn) {
             const n = String(navn || '').toLowerCase();
             if (/turmat|drytech|adventure food|trek.?n.?eat|frysetørk|freeze.?dried|expedition|ekspedisjon|turmåltid/.test(n)) return 'Frysetørket';
-            if (/\bvann\b|\bwater\b|vanndunk|vannrens/.test(n)) return 'Vann';
+            if (/frossen|frosne|fryse|dypfryst|iskrem|\bis\b|fiskepinner|pizza|grønnsaksblanding/.test(n)) return 'Fryser';
+            if (/olje|olivenolje|rapsolje|smult|smør\b|margarin|kokosfett|ghee|fett\b/.test(n)) return 'Olje & fett';
+            if (/\bvann\b|\bwater\b|vanndunk|vannrens|kildevann|mineralvann/.test(n)) return 'Vann';
+            if (/saft|juice|brus|\bøl\b|\bvin\b|melk\b|kaffe|\bte\b|kakao|drikke|cola|iste|smoothie/.test(n)) return 'Drikke';
+            if (/sjokolade|kjeks|chips|godteri|energibar|müsli|musli|bar\b|karamell|lakris|snacks|rosiner|tørket frukt|nøtter|mandler/.test(n)) return 'Snacks & søtt';
+            if (/hundefôr|hundefor|kattemat|kattefôr|tørrfôr|\bfôr\b|whiskas|pedigree|royal canin|hønsefôr|kraftfôr/.test(n)) return 'Dyrefôr';
             if (/hermet|på boks|\bboks\b|canned|makrell i tomat|tunfisk|kjøttkaker|lapskaus|erter i|bønner i/.test(n)) return 'Hermetikk';
-            if (/sukker|socker|\bsalt\b|\bmel\b|hvetemel|\bris\b|pasta|spaghetti|havre|gryn|knekkebrød|kjeks|kaffe|\bte\b|kakao|nøtter|rosiner|linser|bønner|erter|honning|olje|buljong|nudler|flatbrød|tørrmelk|sirup/.test(n)) return 'Tørrvarer';
+            if (/sukker|socker|salt\b|\bmel\b|hvetemel|\bris\b|pasta|spaghetti|havre|gryn|knekkebrød|linser|bønner|erter|honning|buljong|nudler|flatbrød|tørrmelk|sirup|krydder|bakepulver|gjær/.test(n)) return 'Tørrvarer';
             if (/nicorette|paracet|ibux|voltarol|plaster|kompress|bandasje|tablett|medisin|førstehjelp|desinfek|antibac|vitamin|\bjod/.test(n)) return 'Medisin & Førstehjelp';
             if (/såpe|tannkrem|tannbørste|sjampo|shampoo|toalettpapir|dopapir|\bbind\b|bleie|våtserviett|deodorant|barber/.test(n)) return 'Hygiene';
             if (/batteri|stearin|telys|fyrstikk|lighter|gassboks|propan|rødsprit|lommelykt|hodelykt|powerbank|nødlader|radio/.test(n)) return 'Energi & Lys';
@@ -3097,9 +3112,14 @@ self.addEventListener('fetch', (e) => {
         function mapOffCategory(tags) {
             const t = (tags || []).join(' ');
             if (/\bwater/.test(t)) return 'Vann';
+            if (/frozen|ice-cream|surgel/.test(t)) return 'Fryser';
+            if (/\boils?\b|fats|butter|margarine/.test(t)) return 'Olje & fett';
+            if (/pet-food|cat-food|dog-food/.test(t)) return 'Dyrefôr';
+            if (/beverages|juices|coffees|teas|sodas|milks/.test(t)) return 'Drikke';
+            if (/snacks|chocolate|biscuits|candies|confectioner|cookies/.test(t)) return 'Snacks & søtt';
             if (/canned|tinned|conserv/.test(t)) return 'Hermetikk';
             if (/freeze-dried|dehydrated|instant-meal|dried-meal|trekking|camping|outdoor|expedition/.test(t)) return 'Frysetørket';
-            if (/cereal|pasta|rice|flour|legume|bean|lentil|grain|oat|crispbread|biscuit|cracker|nut|sugar|salt|seed|dried-fruit|chocolate|coffee|tea|milk-powder|honey|jam|spread/.test(t)) return 'Tørrvarer';
+            if (/cereal|pasta|rice|flour|legume|bean|lentil|grain|oat|crispbread|cracker|sugar|salt|seed|milk-powder|honey|jam|spread|spices/.test(t)) return 'Tørrvarer';
             if (/hygien|soap|toilet|cosmetic|toothpaste|shampoo/.test(t)) return 'Hygiene';
             if (/medic|pharma|first-aid|vitamin|supplement/.test(t)) return 'Medisin & Førstehjelp';
             if (/candle|battery|lighter|match/.test(t)) return 'Energi & Lys';

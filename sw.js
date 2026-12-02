@@ -1,7 +1,7 @@
 // Service worker for beredskapslageret.
 // Nett først, cache som reserve: en ny index.html vises med en gang den er lastet opp,
 // og appen virker fortsatt uten nett med sist kjente versjon.
-const CACHE_NAME = 'beredskapslager-v7';
+const CACHE_NAME = 'beredskapslager-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -30,7 +30,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+  e.waitUntil(caches.open(CACHE_NAME).then((cache) => Promise.all(ASSETS.map((a) => cache.add(new Request(a, { cache: 'no-cache' }))))));
   self.skipWaiting();
 });
 
@@ -38,9 +38,11 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim()).then(() =>
+      // Ny versjon: last åpne vinduer på nytt, så den nye index.html vises med en gang
+      self.clients.matchAll({ type: 'window' }).then((cs) => cs.forEach((c) => c.navigate(c.url).catch(() => {})))
     )
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (e) => {
@@ -48,8 +50,10 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return; // Gemini-kall o.l. går rett på nett
   if (url.pathname.includes('/api/webhook/') || url.pathname.includes('/beredskap-data/')) return; // synk går alltid på nett
+  // cache: 'no-cache' = spør alltid tjeneren (ETag gir billig 304). HA sender max-age på 31 dager for
+  // /local/, og uten dette ville telefonen vist gammel versjon i en måned.
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
         const kopi = res.clone();
         caches.open(CACHE_NAME).then((cache) => cache.put(e.request, kopi));

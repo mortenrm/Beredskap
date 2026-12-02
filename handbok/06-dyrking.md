@@ -18,6 +18,22 @@ Innlandet har kort, lys sommer og lang, kald vinter. Mjøsregionen og de laverel
 
 Tomat, agurk og chili krever drivhus eller en sørvendt vegg i Innlandet. Mais og vinterkål er sjansespill.
 
+## Bærbuskene
+
+Rips, solbær og bringebær er de sikreste matplantene i en innlandshage: de tåler vinteren, gir avling hvert år og formerer seg gratis.
+
+| Busk | Høsting i Innlandet | Stell | Formering |
+|---|---|---|---|
+| **Rips** | Midten av juli til august | Bærer på to–tre år gamle greiner. Fjern greiner eldre enn fire år ved bakken om våren. Tynn til 8–10 greiner | Stiklinger: 25 cm av årsskudd i september–oktober, stikkes to tredjedeler ned i jorda. Roter til våren |
+| **Solbær** | Slutten av juli til august | Bærer mest på fjorårets skudd. Klipp bort en tredjedel av de eldste, mørke greinene hvert år etter høsting. Liker gjødsel og fuktig jord | Stiklinger som rips, nesten alle slår rot. Solbær kan også senkes: bøy en grein ned, dekk med jord, kutt av neste år |
+| **Bringebær** | August, høstsorter til frosten | Skuddene bærer det andre året og dør. Klipp alle avbårne skudd ved bakken om høsten, la 8–12 nye skudd stå per meter, bind opp | Rotskudd graves opp om våren eller høsten og plantes 50 cm fra hverandre. Nye rader på fem år |
+
+- Gjødsle med kompost eller litt husdyrgjødsel om våren, dekk med gressklipp. Vann i tørre perioder i juli, det er da bærene fylles.
+- Fuglenett på rips og solbær når bærene farges. Trost tar alt på en dag.
+- Solbærbladmidd gir oppsvulmede knopper om vinteren. Plukk og brenn knoppene, eller klipp ned busken og la den komme på nytt.
+- Dekk unge bringebærskudd med granbar første vinteren i fjellbygdene.
+- Bruk overskuddet: oppskrifter i kapittel 11.
+
 ## Såkalender
 
 | Når | Hva |

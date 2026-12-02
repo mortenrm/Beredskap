@@ -137,6 +137,40 @@ Hakket skvallerkål i eggerøre, omelett eller rett i pannekakerøra. Barnevennl
 ### Tørket skvallerkål
 Blad tørkes på klede eller over ovnen til de smuldrer, knuses og lagres i glass. En skje i supper og gryter hele vinteren gir smak og vitaminer.
 
+## Hagebær: rips, solbær og bringebær
+
+Buskene i hagen gir mer enn familien spiser ferskt. Alt som ikke blir spist i juli og august, skal bli saft, syltetøy, gelé eller tørket bær til vinteren. Rips og solbær har mye pektin og naturlig syre, så de stivner lett og holder godt. Bringebær har lite pektin og trenger litt rips eller sitron i syltetøyet.
+
+### Ripssaft og solbærsaft
+1 kg bær (eller blanding), 3 dl vann. Kok opp og la småkoke 10 minutter til bærene sprekker. Sil gjennom klede uten å presse hvis saften skal være klar, press hvis du vil ha mest mulig. Mål saften, ha i 300–400 g sukker per liter, kok opp, skum av, på rene flasker fylt til randen. Holder et år kjølig og mørkt. Blandes 1:3 med vann. Solbærsaft er vinterens C-vitaminkilde.
+
+### Ripsgelé
+Saft av rips som over, uten press. 7 dl sukker per liter saft, kok kraftig 5–8 minutter, prøv på kald tallerken, på små glass. Til vilt, ost og på brød. Ripsgelé stivner nesten alltid uten tilsetning.
+
+### Solbærsyltetøy
+1 kg solbær, 2 dl vann, 700 g sukker. Kok bærene i vannet 10 minutter, ha i sukker, kok 5 minutter til, skum av. Fast og holdbart. Med 500 g sukker blir det løsere og må stå kjølig.
+
+### Bringebærsyltetøy
+1 kg bringebær, 500–600 g sukker, saften av en halv sitron eller 1 dl rips. Kok bær og sukker 10–12 minutter, skum av. Rå bringebærsyltetøy: like deler bær og sukker rørt sammen og frosset i små bokser, smaker som ferske bær midt på vinteren.
+
+### Rørte rips eller solbær
+Som rørte tyttebær: 1 kg bær, 500 g sukker, rør til sukkeret er løst. Holder noen uker kjølig, lenger i fryser. Til grøt og pannekaker.
+
+### Tørkede bær
+Rips og solbær tørkes hele, bringebær halveres eller tørkes hele på rist. 50–60 °C med luft til de er seige og tørre, et døgn over vedovnen. Lagres i glass. Brukes i grøt, te, energibarer og brød. Tørkede solbær er godteri.
+
+### Solbærbladte
+Unge solbærblad plukkes fra juni, tørkes og smuldres. Smaker av solbær, god varm om vinteren. Bringebærblad tørkes på samme måte, en av de vanligste urteteene som finnes.
+
+### Bærsuppe av blanding
+5 dl saft blandet med 5 dl vann, kokes opp, jevnes med 2 ss potetmel rørt ut i kaldt vann, trekkes av platen med en gang det tykner. Varm til frokost i kulda, kald som dessert.
+
+### Bær på bokser i vannbad
+Rips, solbær og bringebær er syrlige nok for vannbad. Fyll rene glass med bær, hell over kokende lake av 1 liter vann og 400 g sukker, lokk på, kok i vannbad 20 minutter med glassene dekket. Holder et år uten fryser.
+
+### Sju slags bruk av overskuddet
+Saft, gelé, syltetøy, tørking, frysing i porsjoner, bær i vannbad, og bærvin eller mjød for den som vil prøve. Ingenting trenger å råtne på busken.
+
 ## Søtt og drikke
 
 ### Blåbærsuppe

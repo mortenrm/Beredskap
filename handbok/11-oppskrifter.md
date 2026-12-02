@@ -2,6 +2,35 @@
 
 Alle oppskriftene er for fire porsjoner og laget for det som finnes i lageret, i skogen og på vannet. Mengder er omtrentlige, dette er mat som tåler å justeres etter det du har. Rettene i kapittel 5 er grunnrettene, her kommer resten.
 
+## Erstatninger når noe mangler
+
+Nesten ingen oppskrift trenger akkurat det som står. Dette er byttene som fungerer i praksis.
+
+| Mangler | Bruk i stedet | Merk |
+|---|---|---|
+| **Melk** | 1 dl tørrmelk per liter vann, eller bare vann med en skje smør | Rør tørrmelk ut i litt kaldt vann først, ellers klumper det |
+| **Egg (i baking)** | 1 ss linfrø eller chiafrø rørt i 3 ss vann, 10 minutter. Eller en halv most banan, eller 3 ss eplemos | Binder, men hever ikke. Legg til en halv ts ekstra bakepulver |
+| **Egg (i kaker og karbonader)** | 2 ss mel eller potetmel og litt vann, eller 1 dl havregryn som får svelle | Lar seg forme like godt |
+| **Smør** | Olje, 80 g olje per 100 g smør. Smult eller talg fra vilt til steking | Olje gir ikke stekeskorpe på samme måte |
+| **Gjær** | Surdeig (oppskrift under), eller bakepulver og flatbrød, pannebrød og grytebrød | Bakepulver: 2 ts per 500 g mel, stek med en gang |
+| **Bakepulver** | 1 ts natron og 1 ts eddik eller sitronsaft per 2 ts bakepulver | Virker med en gang, stek straks |
+| **Sukker** | Honning eller sirup, 75 g per 100 g sukker, trekk fra litt væske. Saft med sukker i. Tørket frukt hakket | Syltetøy med honning holder kortere |
+| **Salt** | Soyasaus, buljongterning, saltet smør, saltlake fra oliven eller surkål | Smak deg fram |
+| **Buljong** | 1 ts salt, en klype sukker, tørket løk og gulrot, en bit tørket sopp | Kok ut kraft av bein og fiskehoder når du har |
+| **Fersk løk og hvitløk** | Løkpulver og hvitløkpulver, 1 ts per løk. Tørket løk. Gressløk og ramsløk fra hagen | Ha pulver i lageret, det tar ingen plass |
+| **Sitron** | Eddik, halve mengden. Rips eller tyttebær for syre i mat og syltetøy | I vannrensing: ingen erstatning, bruk klor eller koking |
+| **Tomat (boks)** | Tomatpuré spedd med vann, 2 ss per boks. Rødbeter for farge og sødme i gryter | Puré holder lenger enn bokser |
+| **Ferske grønnsaker** | Tørkede grønnsaker, spirer, skvallerkål, nesle, surkål, fermentert gulrot | Spirer er den eneste ferskvaren om vinteren |
+| **Kjøtt** | Linser, bønner, erter, edamame, egg, hermetisk fisk, tørket sopp for smak | Linser og bønner gir samme protein per porsjon |
+| **Pasta og ris** | Byggryn, havregryn, potet, flatbrød, pannebrød | Bygg er innlandskornet |
+| **Hvetemel** | Byggmel, havremel (malt havregryn), rugmel, potetmel i halve mengden | Bygg og havre hever dårlig, bruk til flatbrød og grøt |
+| **Potetmel (jevning)** | Hvetemel dobbel mengde, utrørt i kaldt vann. Havregryn kokt med | Mel må koke 2 minutter, potetmel bare opp i kok |
+| **Kaffe** | Ristet, malt løvetannrot eller ristet bygg | Ikke koffein, men samme ritual |
+| **Te** | Tørkede bringebærblad, solbærblad, granskudd, ryllik | Bringebærblad ligner mest |
+| **Krydder** | Einerbær knust til vilt og fisk, tørkede urter fra hagen, granskudd, salt og pepper | Ha pepperkorn i lageret, de holder i årevis |
+| **Eddik** | Saft fra surkål eller fermentert grønnsak, sitron | Lages av eplerester og sukkervann på et par måneder |
+| **Kjøleskap** | Kald kjeller, snø ute på nordsiden, kasse i bekken, leirkrukke med våt sand | Se kapittel 12 |
+
 ## Grøt, brød og korn
 
 ### Byggrynsgrøt

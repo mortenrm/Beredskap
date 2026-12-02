@@ -2903,7 +2903,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 const swCode = `// Service worker for beredskapslageret.
 // Nett først, cache som reserve: en ny index.html vises med en gang den er lastet opp,
 // og appen virker fortsatt uten nett med sist kjente versjon.
-const CACHE_NAME = 'beredskapslager-v8';
+const CACHE_NAME = 'beredskapslager-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -3079,11 +3079,26 @@ self.addEventListener('fetch', (e) => {
             return out;
         }
 
+        // Open Food Facts har ofte tynne eller ingen kategorier på norske varer (Drytech = «Trekkingnahrung»,
+        // Real Turmat = ingen). Derfor gjettes det også på navn og merke, og «Annet» når ingenting passer.
+        function gjettKategori(navn) {
+            const n = String(navn || '').toLowerCase();
+            if (/turmat|drytech|adventure food|trek.?n.?eat|frysetørk|freeze.?dried|expedition|ekspedisjon|turmåltid/.test(n)) return 'Frysetørket';
+            if (/\bvann\b|\bwater\b|vanndunk|vannrens/.test(n)) return 'Vann';
+            if (/hermet|på boks|\bboks\b|canned|makrell i tomat|tunfisk|kjøttkaker|lapskaus|erter i|bønner i/.test(n)) return 'Hermetikk';
+            if (/sukker|socker|\bsalt\b|\bmel\b|hvetemel|\bris\b|pasta|spaghetti|havre|gryn|knekkebrød|kjeks|kaffe|\bte\b|kakao|nøtter|rosiner|linser|bønner|erter|honning|olje|buljong|nudler|flatbrød|tørrmelk|sirup/.test(n)) return 'Tørrvarer';
+            if (/nicorette|paracet|ibux|voltarol|plaster|kompress|bandasje|tablett|medisin|førstehjelp|desinfek|antibac|vitamin|\bjod/.test(n)) return 'Medisin & Førstehjelp';
+            if (/såpe|tannkrem|tannbørste|sjampo|shampoo|toalettpapir|dopapir|\bbind\b|bleie|våtserviett|deodorant|barber/.test(n)) return 'Hygiene';
+            if (/batteri|stearin|telys|fyrstikk|lighter|gassboks|propan|rødsprit|lommelykt|hodelykt|powerbank|nødlader|radio/.test(n)) return 'Energi & Lys';
+            if (/filter|purifier|kniv|\btau\b|presenning|teppe|sovepose|kjele|stormkjøkken|verktøy|dunk|kanne|spade|øks|\bsag\b/.test(n)) return 'Utstyr';
+            return 'Annet';
+        }
+
         function mapOffCategory(tags) {
             const t = (tags || []).join(' ');
             if (/\bwater/.test(t)) return 'Vann';
             if (/canned|tinned|conserv/.test(t)) return 'Hermetikk';
-            if (/freeze-dried|dehydrated|instant-meal|dried-meal/.test(t)) return 'Frysetørket';
+            if (/freeze-dried|dehydrated|instant-meal|dried-meal|trekking|camping|outdoor|expedition/.test(t)) return 'Frysetørket';
             if (/cereal|pasta|rice|flour|legume|bean|lentil|grain|oat|crispbread|biscuit|cracker|nut|sugar|salt|seed|dried-fruit|chocolate|coffee|tea|milk-powder|honey|jam|spread/.test(t)) return 'Tørrvarer';
             if (/hygien|soap|toilet|cosmetic|toothpaste|shampoo/.test(t)) return 'Hygiene';
             if (/medic|pharma|first-aid|vitamin|supplement/.test(t)) return 'Medisin & Førstehjelp';
@@ -3192,7 +3207,9 @@ self.addEventListener('fetch', (e) => {
                     return;
                 }
                 if (!inputName.value.trim() || !inputId.value) inputName.value = info.name;
-                if (info.category && VALID_CATEGORIES.includes(info.category) && !inputId.value) inputCategory.value = info.category;
+                const kategori = info.category && VALID_CATEGORIES.includes(info.category) ? info.category : gjettKategori(info.name);
+                if (!inputId.value) inputCategory.value = kategori;
+                if (!info.category) barcodeCacheSet(ean, { category: kategori });
                 if (info.quantity && !inputNotes.value.trim()) inputNotes.value = info.quantity;
                 showToast(`${info.name} (${info.source})`, 'success');
                 if (!parsed.expiry && !inputExpiry.value) openDatePhotoBox();

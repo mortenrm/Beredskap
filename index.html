@@ -1062,6 +1062,14 @@
         .hb-fig img { background: #fff; }
         .hb-fig figcaption { font-size: 0.8rem; color: var(--text-secondary); margin-top: 6px; text-align: center; }
         .hb-fig img[data-lightbox-src] { cursor: zoom-in; }
+        .scan-viewport { position: relative; background: #000; border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 4 / 3; border: 1px solid var(--border); }
+        .scan-viewport video { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .scan-frame { position: absolute; inset: 22% 10%; border: 2px solid var(--accent); border-radius: 12px; box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.38); pointer-events: none; }
+        .scan-frame::after { content: ''; position: absolute; left: 6%; right: 6%; top: 50%; height: 2px; background: var(--danger); opacity: 0.7; }
+        .fab-row { position: fixed; right: 16px; bottom: calc(18px + var(--safe-bottom, 0px)); display: flex; gap: 10px; align-items: center; z-index: 25; }
+        .fab-small { display: inline-flex; align-items: center; gap: 7px; padding: 13px 15px; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--border-light); color: var(--text-primary); font-size: 0.88rem; font-weight: 700; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); }
+        .barcode-line { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text-secondary); margin: -6px 0 0; }
+        .barcode-line code { background: var(--bg-input); padding: 1px 6px; border-radius: 4px; }
         .hb-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 26px; }
         .hb-nav .btn { flex: 1; }
         #print-root { display: none; }
@@ -1210,10 +1218,16 @@
 
     <!-- FLYTENDE KNAPP: LEGG TIL VARE -->
     <div class="fab-wrap">
-        <button id="btn-add-item" type="button" class="fab">
+        <div class="fab-row">
+            <button id="btn-quick-scan" type="button" class="fab-small" aria-label="Skann strekkode">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8"/><path d="M11 8v8"/><path d="M15 8v8"/><path d="M18 8v8"/></svg>
+                <span>Skann</span>
+            </button>
+        <button id="btn-add-item" type="button" class="fab" style="position:static;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             <span>Legg til vare</span>
         </button>
+        </div>
     </div>
 
     <!-- ======================================================================
@@ -1230,6 +1244,7 @@
 
             <form id="item-form" class="modal-body">
                 <input type="hidden" id="item-id">
+                <input type="hidden" id="item-barcode">
 
                 <!-- Bilde & AI -->
                 <div style="display:flex; flex-direction:column; gap:10px;">
@@ -1257,6 +1272,12 @@
                             <input id="input-gallery" type="file" accept="image/*" class="hidden">
                         </label>
                     </div>
+
+                    <button type="button" id="btn-scan-barcode" class="btn btn-secondary" style="width:100%;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8"/><path d="M11 8v8"/><path d="M15 8v8"/><path d="M18 8v8"/></svg>
+                        <span>Skann strekkode</span>
+                    </button>
+                    <p id="barcode-line" class="barcode-line hidden"></p>
 
                     <button type="button" id="btn-analyze-ai" class="btn btn-ai hidden">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3z"/></svg>
@@ -1512,6 +1533,33 @@
     <!-- ======================================================================
          MODAL 3: BEKREFTELSESDIALOG (SLETT / IMPORT / TØM ALT)
          ====================================================================== -->
+    <!-- STREKKODELESER -->
+    <div id="scan-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scan-title">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h2 id="scan-title" class="modal-title">Skann strekkode</h2>
+                <button type="button" id="btn-close-scan" class="btn-close" aria-label="Lukk">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="scan-viewport">
+                    <video id="scan-video" playsinline muted autoplay></video>
+                    <div class="scan-frame"></div>
+                </div>
+                <p id="scan-status" class="helper-text" style="margin:0;">Starter kamera...</p>
+                <div id="scan-manual" class="hidden">
+                    <label for="scan-manual-input" class="form-label">Skriv inn koden</label>
+                    <div style="display:flex; gap:8px;">
+                        <input id="scan-manual-input" type="text" inputmode="numeric" class="input-field" placeholder="Sifrene under strekene, f.eks. 7038010009457" autocomplete="off">
+                        <button type="button" id="btn-scan-manual" class="btn btn-primary" style="white-space:nowrap;">Slå opp</button>
+                    </div>
+                </div>
+                <p class="helper-text" style="margin:0;">Strekkoden (EAN) sier hvilken vare det er, ikke holdbarheten. Har pakken en firkantet 2D-kode, kan den inneholde best før-dato, og da fylles den inn. Ellers: ta bilde av datoen og bruk «Analyser bilde med AI». Oppslag sendes bare som kode til Open Food Facts, og svaret huskes på enheten.</p>
+            </div>
+        </div>
+    </div>
+
     <!-- HÅNDBOK -->
     <div id="handbook-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="handbook-title">
         <div class="modal-sheet handbook-sheet">
@@ -1579,6 +1627,7 @@
         const LS_AI_MODEL = 'beredskap_gemini_model';
         const RUNTIME_FALLBACK_KEY = '';
         const LS_AI_MODELS = 'beredskap_gemini_models';
+        const LS_BARCODES = 'beredskap_barcodes';
         const DEFAULT_MODELS = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.5-flash-lite'];
 
         const VALID_CATEGORIES = [
@@ -1615,6 +1664,7 @@
 
         const itemForm = document.getElementById('item-form');
         const inputId = document.getElementById('item-id');
+        const inputBarcode = document.getElementById('item-barcode');
         const inputName = document.getElementById('input-name');
         const inputCategory = document.getElementById('input-category');
         const inputQty = document.getElementById('input-qty');
@@ -2176,7 +2226,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 if (filterStatus !== 'all' && st.code !== filterStatus) return false;
                 if (filterCategory !== 'all' && item.category !== filterCategory) return false;
                 if (q) {
-                    const hay = `${item.name || ''} ${item.category || ''} ${item.location || ''} ${item.notes || ''}`.toLowerCase();
+                    const hay = `${item.name || ''} ${item.category || ''} ${item.location || ''} ${item.notes || ''} ${item.barcode || ''}`.toLowerCase();
                     if (!hay.includes(q)) return false;
                 }
                 return true;
@@ -2333,6 +2383,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 inputLocation.value = item.location || '';
                 inputNotes.value = item.notes || '';
                 setPreviewImage(item.image || null);
+                showBarcodeLine(item.barcode || '');
                 btnDeleteItem.classList.remove('hidden');
             } else {
                 document.getElementById('item-modal-title').textContent = 'Legg til ny vare';
@@ -2344,6 +2395,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 inputExpiry.disabled = false;
                 inputExpiry.value = '';
                 setPreviewImage(null);
+                showBarcodeLine('');
                 btnDeleteItem.classList.add('hidden');
             }
             itemModal.classList.remove('hidden');
@@ -2409,7 +2461,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
         }
 
         function exportCSV() {
-            const headers = ['Varenavn', 'Kategori', 'Antall', 'Enhet', 'Utløpsdato', 'Status', 'Lagringssted', 'Notat'];
+            const headers = ['Varenavn', 'Kategori', 'Antall', 'Enhet', 'Utløpsdato', 'Status', 'Lagringssted', 'Notat', 'Strekkode'];
             const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
             const rows = allItems.map((it) => {
                 const st = getExpiryStatus(it.expiryDate);
@@ -2421,7 +2473,8 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                     it.expiryDate || '',
                     st.label,
                     it.location || '',
-                    it.notes || ''
+                    it.notes || '',
+                    it.barcode || ''
                 ].map(escapeCsv).join(';');
             });
             const csv = '\uFEFF' + [headers.map(escapeCsv).join(';'), ...rows].join('\r\n');
@@ -2448,6 +2501,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                     location: x.location || '',
                     notes: x.notes || '',
                     image: x.image || null,
+                    barcode: typeof x.barcode === 'string' ? x.barcode.replace(/\D/g, '').slice(0, 14) : '',
                     createdAt: x.createdAt || Date.now(),
                     updatedAt: Date.now()
                 }));
@@ -2599,10 +2653,12 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                     location: inputLocation.value.trim(),
                     notes: inputNotes.value.trim(),
                     image: currentImageDataUrl,
+                    barcode: (inputBarcode.value || (existing && existing.barcode) || '').trim(),
                     createdAt: existing ? existing.createdAt : Date.now(),
                     updatedAt: Date.now()
                 };
                 await dbPut(item);
+                if (item.barcode) barcodeCacheSet(item.barcode, { name: item.name, category: item.category });
                 await refreshAll();
                 closeItemModal();
                 showToast(existing ? 'Vare oppdatert!' : 'Vare lagret lokalt!', 'success');
@@ -2705,7 +2761,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 const swCode = `// Service worker for beredskapslageret.
 // Nett først, cache som reserve: en ny index.html vises med en gang den er lastet opp,
 // og appen virker fortsatt uten nett med sist kjente versjon.
-const CACHE_NAME = 'beredskapslager-v4';
+const CACHE_NAME = 'beredskapslager-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -2767,6 +2823,306 @@ self.addEventListener('fetch', (e) => {
             };
         }
 
+
+        // ============================================================================
+        // 9a. STREKKODELESER (EAN, GS1 2D-koder, Open Food Facts, lokal buffer)
+        // ============================================================================
+
+        const scanModal = document.getElementById('scan-modal');
+        const scanVideo = document.getElementById('scan-video');
+        const scanStatus = document.getElementById('scan-status');
+        const scanManual = document.getElementById('scan-manual');
+        const barcodeLine = document.getElementById('barcode-line');
+        let scanStream = null;
+        let scanTimer = null;
+        let scanDetector = null;
+        let scanBusy = false;
+
+        function barcodeCacheAll() {
+            try { return JSON.parse(localStorage.getItem(LS_BARCODES) || '{}'); } catch { return {}; }
+        }
+        function barcodeCacheGet(code) { return barcodeCacheAll()[code] || null; }
+        function barcodeCacheSet(code, info) {
+            const all = barcodeCacheAll();
+            all[code] = { ...(all[code] || {}), ...info, ts: Date.now() };
+            const keys = Object.keys(all);
+            if (keys.length > 2000) keys.sort((a, b) => (all[a].ts || 0) - (all[b].ts || 0)).slice(0, keys.length - 2000).forEach((k) => delete all[k]);
+            localStorage.setItem(LS_BARCODES, JSON.stringify(all));
+        }
+
+        // GS1-dato YYMMDD -> YYYY-MM-DD (DD=00 betyr siste dag i måneden)
+        function gs1Date(d) {
+            if (!/^\d{6}$/.test(d)) return '';
+            const yy = Number(d.slice(0, 2));
+            const now = new Date().getFullYear();
+            let year = 2000 + yy;
+            if (year > now + 50) year -= 100;
+            const mm = d.slice(2, 4);
+            let dd = d.slice(4, 6);
+            if (dd === '00') dd = String(new Date(year, Number(mm), 0).getDate()).padStart(2, '0');
+            const iso = `${year}-${mm}-${dd}`;
+            return isNaN(new Date(iso).getTime()) ? '' : iso;
+        }
+
+        // GTIN-14/UPC -> EAN-13/EAN-8 slik Open Food Facts bruker dem
+        function normalizeGtin(g) {
+            g = String(g || '').replace(/\D/g, '');
+            if (g.length === 14 && g.startsWith('0')) g = g.slice(1);
+            if (g.length === 12) g = '0' + g;
+            if (g.length === 13 && g.startsWith('0') && /^0{5}/.test(g)) g = g.replace(/^0+/, '').padStart(8, '0');
+            return (g.length === 8 || g.length === 13 || g.length === 14) ? g : '';
+        }
+
+        // Tolker det kameraet leste: ren EAN, GS1-elementstreng (DataMatrix/QR/Code 128),
+        // menneskelesbar «(01)...(17)...» eller GS1 Digital Link-URL.
+        function parseScannedCode(raw) {
+            raw = String(raw || '').trim();
+            const out = { raw };
+            const GS = '\u001d';
+            const fields = {};
+
+            if (/^https?:\/\//i.test(raw) && /\/01\/\d{8,14}/.test(raw)) {
+                try {
+                    const segs = new URL(raw).pathname.split('/').filter(Boolean);
+                    for (let i = 0; i + 1 < segs.length; i += 2) fields[segs[i]] = decodeURIComponent(segs[i + 1]);
+                    const q = new URL(raw).searchParams;
+                    for (const [k, v] of q.entries()) if (/^\d{2,4}$/.test(k)) fields[k] = v;
+                } catch { /* ikke en gyldig URL */ }
+            } else if (/^\(\d{2,4}\)/.test(raw)) {
+                for (const m of raw.matchAll(/\((\d{2,4})\)([^(]*)/g)) fields[m[1]] = m[2].trim();
+            } else if (/^\d{8}$|^\d{12,14}$/.test(raw)) {
+                fields['01'] = raw;
+            } else {
+                let str = raw.replace(/^\](d2|Q3|C1|e0)/, '');
+                const fixedLen = { '00': 18, '01': 14, '02': 14, '11': 6, '12': 6, '13': 6, '15': 6, '16': 6, '17': 6, '20': 2 };
+                let i = 0;
+                let guard = 0;
+                while (i < str.length && guard++ < 50) {
+                    if (str[i] === GS) { i++; continue; }
+                    const ai2 = str.substr(i, 2);
+                    if (fixedLen[ai2] !== undefined) {
+                        fields[ai2] = str.substr(i + 2, fixedLen[ai2]);
+                        i += 2 + fixedLen[ai2];
+                        continue;
+                    }
+                    const ai4 = str.substr(i, 4);
+                    if (/^3[1-6]\d\d$/.test(ai4)) {                 // vekt/mål, 6 sifre
+                        fields[ai4] = str.substr(i + 4, 6);
+                        i += 10;
+                        continue;
+                    }
+                    const aiVar = ['10', '21', '22', '30', '37', '90', '91', '92', '93', '94', '95', '96', '97', '98', '99'].includes(ai2) ? ai2
+                        : (/^(240|241|242|243|250|251|253|254|255|400|401|402|403|410|411|412|413|414|415|416|417|420|421|422|423|424|425|426|427)/.test(ai4) ? str.substr(i, 3) : null);
+                    if (!aiVar) break;
+                    const end = str.indexOf(GS, i);
+                    fields[aiVar] = str.substring(i + aiVar.length, end === -1 ? str.length : end);
+                    i = end === -1 ? str.length : end + 1;
+                }
+            }
+
+            const gtin = normalizeGtin(fields['01'] || fields['02'] || '');
+            if (gtin) out.ean = gtin;
+            const d = fields['17'] || fields['15'] || fields['16'] || fields['13'] || '';
+            if (d) {
+                const iso = gs1Date(d);
+                if (iso) out.expiry = iso;
+                out.expiryKind = fields['17'] ? 'siste forbruksdag' : (fields['15'] || fields['16']) ? 'best før' : 'pakkedato';
+            }
+            if (fields['10']) out.batch = fields['10'];
+            return out;
+        }
+
+        function mapOffCategory(tags) {
+            const t = (tags || []).join(' ');
+            if (/\bwater/.test(t)) return 'Vann';
+            if (/canned|tinned|conserv/.test(t)) return 'Hermetikk';
+            if (/freeze-dried|dehydrated|instant-meal|dried-meal/.test(t)) return 'Frysetørket';
+            if (/cereal|pasta|rice|flour|legume|bean|lentil|grain|oat|crispbread|biscuit|cracker|nut|sugar|salt|seed|dried-fruit|chocolate|coffee|tea|milk-powder|honey|jam|spread/.test(t)) return 'Tørrvarer';
+            if (/hygien|soap|toilet|cosmetic|toothpaste|shampoo/.test(t)) return 'Hygiene';
+            if (/medic|pharma|first-aid|vitamin|supplement/.test(t)) return 'Medisin & Førstehjelp';
+            if (/candle|battery|lighter|match/.test(t)) return 'Energi & Lys';
+            return '';
+        }
+
+        async function lookupBarcode(ean) {
+            const cached = barcodeCacheGet(ean);
+            if (cached && cached.name) return { ...cached, source: 'husket på enheten' };
+            if (!navigator.onLine) return cached ? { ...cached, source: 'husket på enheten' } : null;
+            const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(ean)}.json?fields=product_name,product_name_nb,product_name_no,brands,quantity,categories_tags`;
+            const res = await fetch(url);
+            if (res.status === 404) return null;
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (data.status !== 1 || !data.product) return null;
+            const prod = data.product;
+            const name = String(prod.product_name_nb || prod.product_name_no || prod.product_name || '').trim();
+            if (!name) return null;
+            const brand = String(prod.brands || '').split(',')[0].trim();
+            const info = {
+                name: brand && !name.toLowerCase().includes(brand.toLowerCase()) ? `${name} (${brand})` : name,
+                quantity: String(prod.quantity || '').trim(),
+                category: mapOffCategory(prod.categories_tags)
+            };
+            barcodeCacheSet(ean, info);
+            return { ...info, source: 'Open Food Facts' };
+        }
+
+        function showBarcodeLine(ean, extra = '') {
+            inputBarcode.value = ean || '';
+            if (!ean) { barcodeLine.classList.add('hidden'); barcodeLine.innerHTML = ''; return; }
+            barcodeLine.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 8v8M11 8v8M15 8v8M18 8v8"/></svg><span>Strekkode <code>${escapeHtml(ean)}</code>${extra ? ` · ${escapeHtml(extra)}` : ''}</span>`;
+            barcodeLine.classList.remove('hidden');
+        }
+
+        async function applyScannedCode(parsed) {
+            const ean = parsed.ean;
+            if (!ean) {
+                showToast(`Leste en kode, men ingen varekode: ${parsed.raw.slice(0, 40)}`, 'info');
+                return;
+            }
+            if (itemModal.classList.contains('hidden')) openItemModal(null);
+
+            // Finnes varen fra før? Da er +1 det vanligste ønsket.
+            const existing = allItems.find((i) => i.barcode === ean && i.id !== inputId.value);
+            if (existing && !inputId.value) {
+                showConfirm({
+                    title: existing.name,
+                    desc: `Denne koden er alt registrert med ${Number(existing.quantity) || 0} ${existing.unit || 'stk'}${existing.location ? ` i ${existing.location}` : ''}. Hva vil du gjøre?`,
+                    buttons: [
+                        { label: 'Ny vare likevel', cls: 'btn-secondary', onClick: () => fillFromBarcode(parsed) },
+                        { label: 'Åpne varen', cls: 'btn-secondary', onClick: () => openItemModal(existing) },
+                        {
+                            label: '+1 på lager',
+                            cls: 'btn-primary',
+                            onClick: async () => {
+                                existing.quantity = (Number(existing.quantity) || 0) + 1;
+                                existing.updatedAt = Date.now();
+                                if (parsed.expiry && !existing.expiryDate) existing.expiryDate = parsed.expiry;
+                                await dbPut(existing);
+                                await refreshAll();
+                                closeItemModal();
+                                showToast(`${existing.name}: nå ${existing.quantity} ${existing.unit || 'stk'}`, 'success');
+                            }
+                        }
+                    ]
+                });
+                return;
+            }
+            await fillFromBarcode(parsed);
+        }
+
+        async function fillFromBarcode(parsed) {
+            const ean = parsed.ean;
+            let extra = '';
+            if (parsed.expiry) {
+                inputNoExpiry.checked = false;
+                inputExpiry.disabled = false;
+                inputExpiry.value = parsed.expiry;
+                extra = `${parsed.expiryKind} fra koden: ${formatDateNo(parsed.expiry)}`;
+            }
+            showBarcodeLine(ean, extra);
+            try {
+                const info = await lookupBarcode(ean);
+                if (!info) {
+                    showToast('Ukjent kode. Skriv navnet selv, så husker appen koden til neste gang.', 'info');
+                    inputName.focus();
+                    return;
+                }
+                if (!inputName.value.trim() || !inputId.value) inputName.value = info.name;
+                if (info.category && VALID_CATEGORIES.includes(info.category) && !inputId.value) inputCategory.value = info.category;
+                if (info.quantity && !inputNotes.value.trim()) inputNotes.value = info.quantity;
+                showToast(`${info.name} (${info.source})${parsed.expiry ? '' : '. Datoen må du fylle inn, den står ikke i strekkoden.'}`, 'success');
+            } catch (err) {
+                showToast(`Oppslaget feilet: ${err.message}. Skriv navnet selv.`, 'error');
+            }
+        }
+
+        async function openScanner() {
+            scanModal.classList.remove('hidden');
+            scanManual.classList.add('hidden');
+            document.getElementById('scan-manual-input').value = '';
+            scanStatus.textContent = 'Starter kamera...';
+            const showManual = (msg) => {
+                scanStatus.textContent = msg;
+                scanManual.classList.remove('hidden');
+                document.getElementById('scan-manual-input').focus();
+            };
+            if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+                showManual('Kameraet er ikke tilgjengelig her (krever HTTPS og kameratilgang). Skriv inn koden under.');
+                return;
+            }
+            try {
+                scanStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+                    audio: false
+                });
+                scanVideo.srcObject = scanStream;
+                await scanVideo.play();
+            } catch (err) {
+                showManual(`Fikk ikke bruke kameraet (${err.name}). Skriv inn koden under.`);
+                return;
+            }
+            if (!('BarcodeDetector' in window)) {
+                showManual('Denne nettleseren kan ikke lese strekkoder selv. Det virker i Chrome på Android. Skriv inn koden under.');
+                return;
+            }
+            try {
+                const supported = await BarcodeDetector.getSupportedFormats();
+                const wanted = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'data_matrix', 'qr_code'].filter((f) => supported.includes(f));
+                scanDetector = new BarcodeDetector({ formats: wanted.length ? wanted : undefined });
+            } catch (err) {
+                showManual(`Strekkodeleseren startet ikke (${err.message}). Skriv inn koden under.`);
+                return;
+            }
+            scanStatus.textContent = 'Hold strekkoden inni rammen. Litt avstand og godt lys hjelper.';
+            scanBusy = false;
+            scanTimer = setInterval(async () => {
+                if (scanBusy || !scanDetector || scanVideo.readyState < 2) return;
+                scanBusy = true;
+                try {
+                    const codes = await scanDetector.detect(scanVideo);
+                    const hit = codes.find((c) => c.rawValue && c.rawValue.trim());
+                    if (hit) {
+                        const parsed = parseScannedCode(hit.rawValue);
+                        if (parsed.ean || /^(data_matrix|qr_code)$/.test(hit.format)) {
+                            closeScanner();
+                            if (navigator.vibrate) navigator.vibrate(60);
+                            applyScannedCode(parsed);
+                        }
+                    }
+                } catch { /* prøv igjen neste runde */ } finally {
+                    scanBusy = false;
+                }
+            }, 220);
+        }
+
+        function closeScanner() {
+            if (scanTimer) clearInterval(scanTimer);
+            scanTimer = null;
+            scanDetector = null;
+            if (scanStream) scanStream.getTracks().forEach((t) => t.stop());
+            scanStream = null;
+            scanVideo.srcObject = null;
+            scanModal.classList.add('hidden');
+        }
+
+        function bindScannerEvents() {
+            document.getElementById('btn-scan-barcode').onclick = openScanner;
+            document.getElementById('btn-quick-scan').onclick = () => { openItemModal(null); openScanner(); };
+            document.getElementById('btn-close-scan').onclick = closeScanner;
+            scanModal.onclick = (e) => { if (e.target === scanModal) closeScanner(); };
+            const manualGo = () => {
+                const v = document.getElementById('scan-manual-input').value.trim();
+                if (!v) return;
+                const parsed = parseScannedCode(v);
+                if (!parsed.ean) { showToast('Det ser ikke ut som en varekode (8, 12, 13 eller 14 sifre).', 'error'); return; }
+                closeScanner();
+                applyScannedCode(parsed);
+            };
+            document.getElementById('btn-scan-manual').onclick = manualGo;
+            document.getElementById('scan-manual-input').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); manualGo(); } };
+            document.addEventListener('visibilitychange', () => { if (document.hidden && scanStream) closeScanner(); });
+        }
 
         // ============================================================================
         // 9b. HÅNDBOK (Markdown-kapitler i ./handbok/, lest inn offline)
@@ -3087,6 +3443,7 @@ self.addEventListener('fetch', (e) => {
             initPWA();
             bindEvents();
             bindHandbookEvents();
+            bindScannerEvents();
             try {
                 await openDB();
                 await refreshAll();

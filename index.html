@@ -3116,10 +3116,24 @@ self.addEventListener('fetch', (e) => {
             if (existing && !inputId.value) {
                 showConfirm({
                     title: existing.name,
-                    desc: `Denne koden er alt registrert med ${Number(existing.quantity) || 0} ${existing.unit || 'stk'}${existing.location ? ` i ${existing.location}` : ''}. Hva vil du gjøre?`,
+                    desc: `Denne koden er alt registrert med ${Number(existing.quantity) || 0} ${existing.unit || 'stk'}${existing.location ? ` i ${existing.location}` : ''}. Tok du ut en, eller la du inn en?`,
                     buttons: [
                         { label: 'Ny vare likevel', cls: 'btn-secondary', onClick: () => fillFromBarcode(parsed) },
                         { label: 'Åpne varen', cls: 'btn-secondary', onClick: () => openItemModal(existing) },
+                        {
+                            label: '−1 tatt ut',
+                            cls: 'btn-danger',
+                            onClick: async () => {
+                                existing.quantity = Math.max(0, (Number(existing.quantity) || 0) - 1);
+                                existing.updatedAt = Date.now();
+                                await dbPut(existing);
+                                await refreshAll();
+                                closeItemModal();
+                                showToast(existing.quantity > 0 ? `${existing.name}: ${existing.quantity} ${existing.unit || 'stk'} igjen`
+                                    : `${existing.name}: 0 igjen. Slett varen når den er tom, eller la den stå som påminnelse.`, 'info');
+                                scheduleSync();
+                            }
+                        },
                         {
                             label: '+1 på lager',
                             cls: 'btn-primary',
@@ -3131,6 +3145,7 @@ self.addEventListener('fetch', (e) => {
                                 await refreshAll();
                                 closeItemModal();
                                 showToast(`${existing.name}: nå ${existing.quantity} ${existing.unit || 'stk'}`, 'success');
+                                scheduleSync();
                             }
                         }
                     ]

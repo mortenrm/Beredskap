@@ -29,7 +29,7 @@
 - [ ] Gassflasker fulle, regulator og slange sjekket.
 - [ ] Høstens avling på plass i kjelleren. Sopp og bær tørket og syltet.
 - [ ] Fiskekort og jaktkort for neste sesong kjøpt.
-- [ ] Bilen: halv tank er minimum hele vinteren, skrape, teppe, spade og lykt i bilen.
+- [ ] Bilen: over 80 % batteri når uvær er varslet, V2L-adapter og utendørs skjøteledning på plass, skrape, teppe, spade og lykt i bilen.
 
 ## Når strømmen går
 
@@ -38,6 +38,7 @@
 - [ ] Fryser og kjøleskap holdes lukket.
 - [ ] Tapp opp vann i rene kanner og badekar.
 - [ ] Slå av bereder, varmekabler og større apparater, så ikke alt starter samtidig når strømmen kommer.
+- [ ] Elbilen: V2L-adapter i ladeporten, skjøteledning inn, fryser og kjøleskap på bilen først.
 - [ ] Vinter: ett rom, vedovn, dører lukket, alle inn.
 - [ ] Etter 24 timer: begynn å spise av fryseren. Planlegg konservering.
 - [ ] Etter 48 timer i kulde: vurder å tømme rør.

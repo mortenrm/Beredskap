@@ -16,6 +16,7 @@
 | Bål | Alt, men krever ved og tid | Bålforbud 15. april–15. september i skog og mark |
 | Kullgrill | Steke | Aldri innendørs, heller ikke i garasje. Dødelig kullos |
 | Aggregat | Strøm til kjøleskap og lys | Alltid ute, flere meter fra vindu og dør |
+| Elbil med strømuttak (V2L) | Kjøleskap, fryser, vannkoker, induksjonsplate, varmepumpe | 16 A, altså 3,6 kW om gangen. Skjøteledning inn, aldri inn i husets anlegg. Se kapittel 9 |
 
 Et par kilo gass holder til koking for en familie i omtrent en uke når du bare koker vann og enkle retter.
 

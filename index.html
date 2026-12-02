@@ -1304,6 +1304,7 @@
                 <div>
                     <label for="input-name" class="form-label">Varenavn *</label>
                     <input id="input-name" type="text" required class="input-field" placeholder="F.eks. Hermetiske bønner, 5L Vanndunk...">
+                    <p id="ai-text-line" class="date-text-line hidden"></p>
                 </div>
 
                 <!-- Kategori -->
@@ -2380,6 +2381,8 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                                 <span class="badge ${st.badgeClass}">${escapeHtml(st.label)}</span>
                                 ${!item.expiryDate && (item.dateStatus === 'ny' || item.dateStatus === 'tolkes') ? '<span class="badge badge-tolkes">Dato tolkes …</span>' : ''}
                                 ${!item.expiryDate && item.dateStatus === 'feilet' ? '<span class="badge badge-soon">Dato ikke lest</span>' : ''}
+                                ${item.aiStatus === 'ny' || item.aiStatus === 'tolkes' ? '<span class="badge badge-tolkes">Kjennes igjen …</span>' : ''}
+                                ${item.aiStatus === 'feilet' ? '<span class="badge badge-soon">Ikke kjent igjen</span>' : ''}
                             </div>
                             ${locHtml}
                             ${notesHtml}
@@ -2449,6 +2452,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 imgPreview.src = currentImageDataUrl;
                 imgPreviewBox.classList.remove('hidden');
                 btnAnalyzeAi.classList.remove('hidden');
+                aiBtnLabel.textContent = synkOppsett() ? 'Finn varen med Claude (via HA)' : 'Analyser bilde med AI';
                 const kb = Math.max(1, Math.round((currentImageDataUrl.length * 0.75) / 1024));
                 imgSizeBadge.textContent = `${kb} KB`;
                 imgSizeBadge.classList.remove('hidden');
@@ -2605,6 +2609,8 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                     barcode: typeof x.barcode === 'string' ? x.barcode.replace(/\D/g, '').slice(0, 14) : '',
                     dateStatus: typeof x.dateStatus === 'string' ? x.dateStatus : '',
                     dateText: typeof x.dateText === 'string' ? x.dateText.slice(0, 200) : '',
+                    aiStatus: typeof x.aiStatus === 'string' ? x.aiStatus : '',
+                    aiText: typeof x.aiText === 'string' ? x.aiText.slice(0, 200) : '',
                     createdAt: x.createdAt || Date.now(),
                     updatedAt: Date.now()
                 }));
@@ -2732,7 +2738,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
             document.getElementById('input-camera').onchange = handleImagePick;
             document.getElementById('input-gallery').onchange = handleImagePick;
             document.getElementById('btn-remove-img').onclick = () => setPreviewImage(null);
-            btnAnalyzeAi.onclick = analyzeImageWithAI;
+            btnAnalyzeAi.onclick = () => (synkOppsett() ? identifyViaHA() : analyzeImageWithAI());
 
             // Ingen utløpsdato checkbox
             inputNoExpiry.onchange = () => {
@@ -2763,6 +2769,8 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                     barcode: (inputBarcode.value || (existing && existing.barcode) || '').trim(),
                     dateStatus: existing ? (existing.dateStatus || '') : '',
                     dateText: existing ? (existing.dateText || '') : '',
+                    aiStatus: existing ? (existing.aiStatus || '') : '',
+                    aiText: existing ? (existing.aiText || '') : '',
                     createdAt: existing ? existing.createdAt : Date.now(),
                     updatedAt: Date.now()
                 };
@@ -2779,12 +2787,18 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                     item.dateText = '';
                 }
                 if (item.expiryDate && item.dateStatus === 'feilet') { item.dateStatus = ''; item.dateText = ''; }
+                if (pendingIdentify && item.image && synkOppsett()) {
+                    item.aiStatus = 'ny';
+                    item.aiText = 'Bildet sendes til gjenkjenning på HA-boksen';
+                    datoMelding = ' Varen kjennes igjen på HA-boksen, du får varsel.';
+                }
+                pendingIdentify = false;
                 await dbPut(item);
                 if (item.barcode) barcodeCacheSet(item.barcode, { name: item.name, category: item.category });
                 await refreshAll();
                 closeItemModal();
                 showToast((existing ? 'Vare oppdatert!' : 'Vare lagret!') + datoMelding, 'success');
-                if (item.dateImage) syncNow({ stille: true }); else scheduleSync();
+                if (item.dateImage || item.aiStatus === 'ny') syncNow({ stille: true }); else scheduleSync();
             };
 
             // Slett enkeltvare
@@ -2889,7 +2903,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 const swCode = `// Service worker for beredskapslageret.
 // Nett først, cache som reserve: en ny index.html vises med en gang den er lastet opp,
 // og appen virker fortsatt uten nett med sist kjente versjon.
-const CACHE_NAME = 'beredskapslager-v6';
+const CACHE_NAME = 'beredskapslager-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -3278,6 +3292,7 @@ self.addEventListener('fetch', (e) => {
         // Nyeste updatedAt vinner, både her og på boksen. Slettinger sendes som gravsteiner.
 
         let currentDateImageDataUrl = null;
+        let pendingIdentify = false;
         let syncTimer = null;
         let syncBusy = false;
         let syncStatusText = '';
@@ -3457,6 +3472,21 @@ self.addEventListener('fetch', (e) => {
             const tekst = item && !item.expiryDate && item.dateText ? item.dateText : (item && item.dateStatus === 'tolket' && item.dateText ? item.dateText : '');
             line.textContent = tekst;
             line.classList.toggle('hidden', !tekst);
+            pendingIdentify = false;
+            const ai = document.getElementById('ai-text-line');
+            const aiTekst = item && item.aiStatus && item.aiText ? item.aiText : '';
+            ai.textContent = aiTekst;
+            ai.classList.toggle('hidden', !aiTekst);
+        }
+
+        function identifyViaHA() {
+            if (!currentImageDataUrl) {
+                showToast('Ta eller velg et bilde av varen først.', 'info');
+                return;
+            }
+            pendingIdentify = true;
+            if (!inputName.value.trim()) inputName.value = 'Vare fra bilde';
+            itemForm.requestSubmit();
         }
 
         function openDatePhotoBox() {

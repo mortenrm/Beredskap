@@ -16,7 +16,7 @@ Innlandet har kort, lys sommer og lang, kald vinter. Mjøsregionen og de laverel
 | **Squash** | Enorm avling fra én plante | Forkultiveres i mai, plantes ut i juni under duk |
 | **Salat, spinat, reddik** | Raske, kan sås flere ganger | Fra mai til august |
 
-Tomat, agurk og chili krever drivhus eller en sørvendt vegg i Innlandet. Mais og vinterkål er sjansespill.
+Tomat, agurk og chili krever drivhus eller en sørvendt vegg i Innlandet. Mais og vinterkål er sjansespill. Edamame går an med tidlig sort og forkultivering, se eget avsnitt.
 
 ## Bærbuskene
 
@@ -34,17 +34,32 @@ Rips, solbær og bringebær er de sikreste matplantene i en innlandshage: de tå
 - Dekk unge bringebærskudd med granbar første vinteren i fjellbygdene.
 - Bruk overskuddet: oppskrifter i kapittel 11.
 
+## Edamame i Innlandet
+
+Soya vil ha varme, og somrene her er korte. Det går likevel an å få en avling edamame de fleste år, med riktig sort og litt juks med varmen. Regn med 20–40 belger per plante, så 30–40 planter gir noen gode middager og frø til neste år. Drivhus eller plasttunnel gjør det sikkert.
+
+- **Sort:** velg en tidlig sort beregnet på kjølig klimasone, oppgitt til 75–90 dager. Eksempler er «Fiskeby V» (svensk, foredlet for nordisk klima), «Envy» og «Chiba Green». Vanlig soya til dyrefôr blir aldri ferdig her.
+- **Forkultiver** inne i begynnelsen av mai, i papirpotter eller torvpotter, for soya liker ikke å få røttene forstyrret. Ett frø per potte, 2–3 cm dypt, lunt og lyst. Spirer på en uke ved 20 °C.
+- **Plant ut** etter siste frost, oftest første uka i juni, på det varmeste og mest solrike stedet du har. 10–15 cm mellom plantene, 40–50 cm mellom radene. Soya tåler ikke frost i det hele tatt.
+- **Varm jorda** med svart plast eller fiberduk ei uke før utplanting, og la fiberduken ligge over plantene til de blomstrer. Det gir de ekstra gradene som avgjør.
+- **Gjødsel:** soya er en belgvekst, men bakteriene den samarbeider med finnes ikke naturlig i norsk jord. Enten kjøp smitte (inokulant for soya) og rull frøene i den før såing, eller gjødsle som for andre grønnsaker med kompost og litt nitrogen.
+- **Vann** jevnt mens belgene fylles i august. Tørke da gir tomme belger.
+- **Høst edamame** når belgene er fulle og fortsatt grønne, vanligvis fra slutten av august til midten av september. Belgene på én plante modner nokså samtidig, så dra opp hele planten. Kok med en gang, eller frys belgene etter 2 minutters blanchering.
+- **Tørre soyabønner og frø til neste år:** la noen planter stå til bladene gulner, dra dem opp før frosten og heng dem opp ned inne til belgene er tørre og rasler. Soya er selvpollinerende, så frøet blir som moren. Oppbevar tørt og kjølig, spirer godt i tre–fire år.
+- **Mislykkes sommeren**, har du likevel grønt: unge soyablad og skudd kan dampes som spinat.
+
 ## Såkalender
 
 | Når | Hva |
 |---|---|
 | Mars | Forkultiver kål, purre og selleri innendørs. Sjekk frølageret |
 | April | Forkultiver grønnkål, salat og urter. Forspir settepotet lyst og kjølig |
+| Begynnelsen av mai | Forkultiver edamame i papirpotter inne |
 | Midten av mai | Sett potet og setteløk. Så gulrot, kålrot, rødbet, erter, spinat direkte |
 | Slutten av mai | Så bønner. Plant ut kål og salat under fiberduk |
-| Juni | Plant ut squash og alt varmekjært etter siste frost. Så ny salat |
+| Juni | Plant ut squash, edamame og alt varmekjært etter siste frost. Så ny salat |
 | Juli | Vann, luk, hypp potet. Så siste runde salat og reddik |
-| August | Høst løk og tidligpotet. Ta frø av erter og bønner |
+| August | Høst løk og tidligpotet. Ta frø av erter og bønner. Edamame fra slutten av måneden |
 | September | Hovedhøsting før første frost. Rotfrukter kan stå til oktober |
 | Oktober | Grønnkål og rosenkål står ute. Dekk bedene med løv eller halm |
 

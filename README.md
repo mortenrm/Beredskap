@@ -1,6 +1,6 @@
 # Beredskapslager
 
-En liten nettapp (PWA) for å holde oversikt over beredskapslageret: varer, bilder og utløpsdatoer. Alt lagres lokalt i nettleseren (IndexedDB), ingenting sendes noe sted, bortsett fra valgfri bildeanalyse med egen Gemini-nøkkel.
+En liten nettapp (PWA) for å holde oversikt over beredskapslageret: varer, bilder og utløpsdatoer, pluss en håndbok med tips, oppskrifter og sjekklister for hushold i Innlandet. Alt lagres lokalt i nettleseren (IndexedDB), ingenting sendes noe sted, bortsett fra valgfri bildeanalyse med egen Gemini-nøkkel.
 
 **Åpne:** https://mortenrm.github.io/Beredskap/
 
@@ -8,11 +8,18 @@ En liten nettapp (PWA) for å holde oversikt over beredskapslageret: varer, bild
 
 ## Filer
 
-- `index.html` – hele appen
+- `index.html` – hele appen, inkludert håndbok-leseren (Markdown-visning, søk, utskrift)
+- `handbok/` – kapitlene som Markdown-filer, og `index.json` som styrer rekkefølge og titler
 - `manifest.json` – navn, farger og ikoner til hjemskjermen
-- `sw.js` – service worker: nett først, cache som reserve (virker uten nett, og nye versjoner kommer med en gang)
+- `sw.js` – service worker: nett først, cache som reserve. Kapitlene forhåndslastes, så håndboka virker uten nett
 - `icon-192.png`, `icon-512.png` – ikoner, lages av `python scripts/lag_ikoner.py`
+
+## Håndboka
+
+Kapitlene ligger i `handbok/` som vanlig Markdown: overskrifter, lister, tabeller, sitater og avkrysningsbokser. Legg til et kapittel ved å lage en ny `.md`-fil, føre den opp i `handbok/index.json` og legge stien til i `ASSETS` i `sw.js`. Utskriftsknappen i appen lager én samlet papirutgave med forside og innholdsfortegnelse.
+
+Innholdet er utkast skrevet som støtte. Alt om sopp, ville planter, vannrensing og medisiner bør leses gjennom mot kildene som står nederst i hvert kapittel.
 
 ## Oppdatere
 
-Rediger `index.html`, commit og push til `main`. GitHub Pages publiserer på under et minutt. Endrer du `sw.js`, bump `CACHE_NAME`.
+Rediger, commit og push til `main`. GitHub Pages publiserer på under et minutt. Endrer du `sw.js` eller legger til filer som skal virke offline, bump `CACHE_NAME`.

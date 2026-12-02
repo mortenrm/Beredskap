@@ -1,0 +1,13 @@
+[
+  { "file": "00-les-forst.md", "title": "Les dette først", "sub": "Hva boka er, og hva den ikke er" },
+  { "file": "01-forste-uka.md", "title": "Den første uka", "sub": "Egenberedskap, nummer, vann og strøm i huset" },
+  { "file": "02-vann.md", "title": "Vann", "sub": "Lagring, rensing og kilder i Innlandet" },
+  { "file": "03-lagring-av-mat.md", "title": "Lagring av mat", "sub": "Holdbarhet, temperatur, rotering, skadedyr" },
+  { "file": "04-konservering.md", "title": "Konservering", "sub": "Tørking, sylting, hermetisering, salting, fermentering" },
+  { "file": "05-mat-uten-strom.md", "title": "Mat uten strøm", "sub": "Rekkefølge, kokeapparat og oppskrifter fra lageret" },
+  { "file": "06-dyrking.md", "title": "Dyrking i Innlandet", "sub": "Hva som gir mat, såkalender, frø og lagring av avling" },
+  { "file": "07-spiselig-i-naturen.md", "title": "Spiselig i naturen", "sub": "Bær, sopp og planter du kan være sikker på, og det som dreper" },
+  { "file": "08-fisk-og-jakt.md", "title": "Fisk, jakt og småvilt", "sub": "Regler, arter i Innlandet, sløying og tilberedning" },
+  { "file": "09-varme-lys-helse.md", "title": "Varme, lys og helse", "sub": "Ett varmt rom, kullos, toalett, medisiner, førstehjelp" },
+  { "file": "10-sjekklister.md", "title": "Sjekklister", "sub": "Vår, høst, måned og når strømmen går" }
+]

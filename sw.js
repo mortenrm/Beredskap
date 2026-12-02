@@ -1,8 +1,26 @@
 // Service worker for beredskapslageret.
 // Nett først, cache som reserve: en ny index.html vises med en gang den er lastet opp,
 // og appen virker fortsatt uten nett med sist kjente versjon.
-const CACHE_NAME = 'beredskapslager-v2';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'beredskapslager-v3';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './handbok/00-les-forst.md',
+  './handbok/01-forste-uka.md',
+  './handbok/02-vann.md',
+  './handbok/03-lagring-av-mat.md',
+  './handbok/04-konservering.md',
+  './handbok/05-mat-uten-strom.md',
+  './handbok/06-dyrking.md',
+  './handbok/07-spiselig-i-naturen.md',
+  './handbok/08-fisk-og-jakt.md',
+  './handbok/09-varme-lys-helse.md',
+  './handbok/10-sjekklister.md',
+  './handbok/index.json'
+];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));

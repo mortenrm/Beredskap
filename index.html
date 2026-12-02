@@ -440,6 +440,7 @@
             height: 100%;
             object-fit: cover;
             display: block;
+            cursor: pointer;
         }
 
         .item-body {
@@ -753,12 +754,6 @@
             gap: 10px;
         }
 
-        .grid-3 {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 10px;
-        }
-
         .btn {
             display: inline-flex;
             align-items: center;
@@ -1010,16 +1005,6 @@
         .toast-success { background: #064e3b; color: #d1fae5; border: 1px solid #10b981; }
         .toast-error { background: #4c0519; color: #ffe4e6; border: 1px solid #f43f5e; }
         .toast-info { background: #0c4a6e; color: #e0f2fe; border: 1px solid #38bdf8; }
-
-        .toast-action {
-            padding: 5px 10px;
-            border-radius: 8px;
-            background: rgba(255,255,255,0.16);
-            color: #fff;
-            font-size: 0.76rem;
-            font-weight: 700;
-            white-space: nowrap;
-        }
 
         .helper-text {
             font-size: 0.76rem;
@@ -1456,7 +1441,7 @@
             <div class="modal-body" style="gap:14px;">
                 <h3 id="confirm-title" style="margin:0; font-size:1.05rem;">Bekreft handling</h3>
                 <p id="confirm-desc" class="helper-text"></p>
-                <div id="confirm-actions" style="display:flex; gap:10px; justify-content:flex-end;"></div>
+                <div id="confirm-actions" style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;"></div>
             </div>
         </div>
     </div>
@@ -1489,7 +1474,13 @@
 
         const LS_API_KEY = 'beredskap_gemini_api_key';
         const LS_AI_MODEL = 'beredskap_gemini_model';
-        const RUNTIME_FALLBACK_KEY = ""; // Brukes kun hvis kjørt i miljø med innebygd nøkkel
+        const RUNTIME_FALLBACK_KEY = '';
+
+        const VALID_CATEGORIES = [
+            'Vann', 'Hermetikk', 'Tørrvarer', 'Frysetørket',
+            'Medisin & Førstehjelp', 'Energi & Lys', 'Hygiene', 'Utstyr', 'Annet'
+        ];
+        const VALID_UNITS = ['stk', 'bokser', 'pakker', 'poser', 'liter', 'kg'];
 
         // --- TILSTAND ---
         let db = null;
@@ -1538,16 +1529,12 @@
         // 1. DYNAMISK PWA-IKON, MANIFEST & SERVICE WORKER
         // ============================================================================
 
-        /**
-         * Tegner et skarpt app-ikon (skjold med hake) på offscreen Canvas og returnerer PNG Data-URL.
-         */
         function createAppIconDataUrl(size) {
             const c = document.createElement('canvas');
             c.width = size;
             c.height = size;
             const ctx = c.getContext('2d');
 
-            // Bakgrunn med avrundede hjørner
             const r = size * 0.22;
             ctx.fillStyle = '#0b1120';
             ctx.beginPath();
@@ -1563,14 +1550,12 @@
             ctx.closePath();
             ctx.fill();
 
-            // Subtil glød i midten
             const grad = ctx.createRadialGradient(size * 0.5, size * 0.45, size * 0.05, size * 0.5, size * 0.5, size * 0.48);
             grad.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
             grad.addColorStop(1, 'rgba(16, 185, 129, 0)');
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, size, size);
 
-            // Skjold-omriss
             ctx.strokeStyle = '#10b981';
             ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
             ctx.lineWidth = size * 0.055;
@@ -1588,7 +1573,6 @@
             ctx.fill();
             ctx.stroke();
 
-            // Hake (checkmark) inni skjoldet
             ctx.strokeStyle = '#ecfdf5';
             ctx.lineWidth = size * 0.065;
             ctx.beginPath();
@@ -1602,19 +1586,19 @@
 
         function buildManifestObject() {
             return {
-                name: "Beredskapslager",
-                short_name: "Beredskap",
-                description: "100 % lokal og offline-kompatibel oversikt over beredskapslager, bilder og utløpsdatoer.",
-                lang: "nb",
-                start_url: "./",
-                scope: "./",
-                display: "standalone",
-                background_color: "#090e1a",
-                theme_color: "#0b1120",
-                orientation: "portrait-primary",
+                name: 'Beredskapslager',
+                short_name: 'Beredskap',
+                description: '100 % lokal og offline-kompatibel oversikt over beredskapslager, bilder og utløpsdatoer.',
+                lang: 'nb',
+                start_url: './',
+                scope: './',
+                display: 'standalone',
+                background_color: '#090e1a',
+                theme_color: '#0b1120',
+                orientation: 'portrait-primary',
                 icons: [
-                    { src: generatedIcon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
-                    { src: generatedIcon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+                    { src: generatedIcon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                    { src: generatedIcon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
                 ]
             };
         }
@@ -1629,9 +1613,6 @@
             if (text) text.textContent = desc;
         }
 
-        /**
-         * Setter opp app-ikon, fanger opp installasjons-prompt og registrerer ./sw.js direkte (uten blob).
-         */
         function initPWA() {
             try {
                 generatedIcon192 = createAppIconDataUrl(192);
@@ -1651,7 +1632,6 @@
                 // Ignorer dersom canvas-ikon feiler
             }
 
-            // Fang opp nettleserens installasjonshendelse
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 deferredInstallPrompt = e;
@@ -1666,7 +1646,6 @@
                 showToast('Beredskapslager er nå installert som app!', 'success');
             });
 
-            // Registrer Service Worker direkte fra ./sw.js
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => {
                     navigator.serviceWorker.register('./sw.js')
@@ -1681,7 +1660,866 @@
                 updateSwStatus('Ikke støttet', 'badge-none', 'Nettleseren støtter ikke Service Worker.');
             }
         }
-// ... existing code ... -->
+
+        // ============================================================================
+        // 2. INDEXEDDB (100 % LOKAL LAGRING)
+        // ============================================================================
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const database = e.target.result;
+                    if (!database.objectStoreNames.contains(STORE_NAME)) {
+                        database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                req.onsuccess = (e) => {
+                    db = e.target.result;
+                    resolve(db);
+                };
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function dbGetAll() {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const req = tx.objectStore(STORE_NAME).getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function dbPut(item) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const req = tx.objectStore(STORE_NAME).put(item);
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function dbDelete(id) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const req = tx.objectStore(STORE_NAME).delete(id);
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function dbClear() {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const req = tx.objectStore(STORE_NAME).clear();
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes || bytes <= 0) return '0 KB';
+            if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        }
+
+        function estimateItemsBytes(items) {
+            try {
+                return new Blob([JSON.stringify(items)]).size;
+            } catch {
+                return 0;
+            }
+        }
+
+        // ============================================================================
+        // 3. BILDEKOMPRIMERING (MAKS 800 PX, JPEG 0.7)
+        // ============================================================================
+
+        function compressImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Kunne ikke lese bildefilen.'));
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Ugyldig bildeformat.'));
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > MAX_IMG_DIM || h > MAX_IMG_DIM) {
+                            if (w >= h) {
+                                h = Math.round((h * MAX_IMG_DIM) / w);
+                                w = MAX_IMG_DIM;
+                            } else {
+                                w = Math.round((w * MAX_IMG_DIM) / h);
+                                h = MAX_IMG_DIM;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const dataUrl = canvas.toDataURL('image/jpeg', IMG_QUALITY);
+                        resolve(dataUrl);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ============================================================================
+        // 4. DATO-, STATUS- & TEKSTHJELPERE
+        // ============================================================================
+
+        function getExpiryStatus(expiryDate) {
+            if (!expiryDate) {
+                return { code: 'none', label: 'Ingen dato', badgeClass: 'badge-none', cardClass: '', days: Infinity };
+            }
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const parts = expiryDate.split('-').map(Number);
+            if (parts.length !== 3 || parts.some(isNaN)) {
+                return { code: 'none', label: 'Ingen dato', badgeClass: 'badge-none', cardClass: '', days: Infinity };
+            }
+            const exp = new Date(parts[0], parts[1] - 1, parts[2]);
+            const diffDays = Math.round((exp - today) / 86400000);
+
+            if (diffDays < 0) {
+                return {
+                    code: 'expired',
+                    label: `Utløpt (${Math.abs(diffDays)}d siden)`,
+                    badgeClass: 'badge-expired',
+                    cardClass: 'status-expired',
+                    days: diffDays
+                };
+            }
+            if (diffDays === 0) {
+                return {
+                    code: 'soon',
+                    label: 'Utløper i dag',
+                    badgeClass: 'badge-soon',
+                    cardClass: 'status-soon',
+                    days: 0
+                };
+            }
+            if (diffDays <= SOON_DAYS) {
+                return {
+                    code: 'soon',
+                    label: `${diffDays} dager igjen`,
+                    badgeClass: 'badge-soon',
+                    cardClass: 'status-soon',
+                    days: diffDays
+                };
+            }
+            return {
+                code: 'ok',
+                label: `Best før ${formatDateNo(expiryDate)}`,
+                badgeClass: 'badge-ok',
+                cardClass: '',
+                days: diffDays
+            };
+        }
+
+        function formatDateNo(isoDate) {
+            if (!isoDate) return '';
+            const [y, m, d] = isoDate.split('-');
+            if (!y || !m || !d) return isoDate;
+            return `${d}.${m}.${y}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function generateId() {
+            if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+                return crypto.randomUUID();
+            }
+            return 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+        }
+
+        // ============================================================================
+        // 5. GEMINI AI BILDEGJENKJENNING
+        // ============================================================================
+
+        function getActiveApiKey() {
+            return (localStorage.getItem(LS_API_KEY) || RUNTIME_FALLBACK_KEY || '').trim();
+        }
+
+        function getActiveModel() {
+            return localStorage.getItem(LS_AI_MODEL) || 'gemini-2.5-flash';
+        }
+
+        async function analyzeImageWithAI() {
+            if (!currentImageDataUrl) {
+                showToast('Ta eller velg et bilde først.', 'info');
+                return;
+            }
+            const apiKey = getActiveApiKey();
+            if (!apiKey) {
+                showToast('Legg inn din gratis Gemini API-nøkkel under Innstillinger → Gemini AI.', 'info');
+                openSettingsModal('ai');
+                return;
+            }
+
+            const model = getActiveModel();
+            const base64Data = currentImageDataUrl.split(',')[1];
+            const prompt = `Analyser bildet av denne varen til et norsk beredskapslager.
+Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
+{
+  "name": "Kort norsk varenavn (f.eks. Hermetiske bønner, 5L Vanndunk)",
+  "category": "En av: Vann, Hermetikk, Tørrvarer, Frysetørket, Medisin & Førstehjelp, Energi & Lys, Hygiene, Utstyr, Annet",
+  "quantity": 1,
+  "unit": "En av: stk, bokser, pakker, poser, liter, kg",
+  "expiryDate": "YYYY-MM-DD hvis synlig best før / utløpsdato på bildet, ellers tom streng",
+  "notes": "Kort nyttig detalj på norsk (vekt, smak eller innhold), ellers tom streng"
+}`;
+
+            btnAnalyzeAi.disabled = true;
+            aiBtnLabel.textContent = 'Analyserer bilde...';
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [
+                                { text: prompt },
+                                { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
+                            ]
+                        }],
+                        generationConfig: { responseMimeType: 'application/json' }
+                    })
+                });
+
+                if (!res.ok) {
+                    const errBody = await res.json().catch(() => ({}));
+                    throw new Error(errBody?.error?.message || `HTTP ${res.status}`);
+                }
+
+                const data = await res.json();
+                const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const cleanJson = rawText.replace(/```json|```/gi, '').trim();
+                const parsed = JSON.parse(cleanJson);
+
+                if (parsed.name) inputName.value = String(parsed.name).trim();
+                if (parsed.category && VALID_CATEGORIES.includes(parsed.category)) {
+                    inputCategory.value = parsed.category;
+                }
+                if (Number(parsed.quantity) > 0) {
+                    inputQty.value = Math.round(Number(parsed.quantity));
+                }
+                if (parsed.unit && VALID_UNITS.includes(parsed.unit)) {
+                    inputUnit.value = parsed.unit;
+                }
+                if (parsed.expiryDate && /^\d{4}-\d{2}-\d{2}$/.test(parsed.expiryDate)) {
+                    inputNoExpiry.checked = false;
+                    inputExpiry.disabled = false;
+                    inputExpiry.value = parsed.expiryDate;
+                }
+                if (parsed.notes && !inputNotes.value.trim()) {
+                    inputNotes.value = String(parsed.notes).trim();
+                }
+
+                showToast('AI fylte ut detaljene! Sjekk at alt stemmer.', 'success');
+            } catch (err) {
+                showToast(`AI-analyse feilet: ${err.message}`, 'error');
+            } finally {
+                btnAnalyzeAi.disabled = false;
+                aiBtnLabel.textContent = 'Analyser bilde med AI';
+            }
+        }
+
+        async function testApiKey() {
+            const keyInput = document.getElementById('input-api-key').value.trim();
+            const model = document.getElementById('select-ai-model').value;
+            if (!keyInput) {
+                showToast('Skriv inn en API-nøkkel først.', 'error');
+                return;
+            }
+            const btn = document.getElementById('btn-test-api-key');
+            btn.disabled = true;
+            btn.textContent = 'Tester...';
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(keyInput)}`;
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: 'Svar kun: OK' }] }]
+                    })
+                });
+                if (!res.ok) {
+                    const errBody = await res.json().catch(() => ({}));
+                    throw new Error(errBody?.error?.message || `HTTP ${res.status}`);
+                }
+                showToast('API-nøkkelen fungerer!', 'success');
+            } catch (err) {
+                showToast(`Nøkkel feilet: ${err.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Test nøkkel';
+            }
+        }
+
+        // ============================================================================
+        // 6. VISNING, STATISTIKK & FILTER
+        // ============================================================================
+
+        async function refreshAll() {
+            allItems = await dbGetAll();
+            updateStats();
+            renderItems();
+        }
+
+        function updateStats() {
+            let totalUnits = 0;
+            let expiredCount = 0;
+            let soonCount = 0;
+
+            for (const item of allItems) {
+                totalUnits += Number(item.quantity) || 0;
+                const st = getExpiryStatus(item.expiryDate);
+                if (st.code === 'expired') expiredCount++;
+                else if (st.code === 'soon') soonCount++;
+            }
+
+            const sizeStr = formatBytes(estimateItemsBytes(allItems));
+            elStatTotal.textContent = allItems.length;
+            elStatUnits.textContent = `${totalUnits} enheter`;
+            elStatExpired.textContent = expiredCount;
+            elStatSoon.textContent = soonCount;
+            elStatStorage.textContent = sizeStr;
+            elHeaderStorage.textContent = `${allItems.length} varer · ${sizeStr} lokalt`;
+
+            const settingsCount = document.getElementById('settings-item-count');
+            const settingsSize = document.getElementById('settings-storage-size');
+            if (settingsCount) settingsCount.textContent = allItems.length;
+            if (settingsSize) settingsSize.textContent = sizeStr;
+        }
+
+        function renderItems() {
+            const q = searchQuery.trim().toLowerCase();
+
+            const filtered = allItems.filter((item) => {
+                const st = getExpiryStatus(item.expiryDate);
+                if (filterStatus !== 'all' && st.code !== filterStatus) return false;
+                if (filterCategory !== 'all' && item.category !== filterCategory) return false;
+                if (q) {
+                    const hay = `${item.name || ''} ${item.category || ''} ${item.location || ''} ${item.notes || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            filtered.sort((a, b) => {
+                if (sortMode === 'name') {
+                    return (a.name || '').localeCompare(b.name || '', 'nb');
+                }
+                if (sortMode === 'newest') {
+                    return (b.createdAt || 0) - (a.createdAt || 0);
+                }
+                // Standard: Utløpsdato først
+                const da = getExpiryStatus(a.expiryDate).days;
+                const dbDays = getExpiryStatus(b.expiryDate).days;
+                if (da !== dbDays) return da - dbDays;
+                return (a.name || '').localeCompare(b.name || '', 'nb');
+            });
+
+            if (filtered.length === 0) {
+                const hasAny = allItems.length > 0;
+                elItemsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                        </div>
+                        <h3 style="margin:0 0 6px; font-size:1rem;">${hasAny ? 'Ingen treff på filteret' : 'Beredskapslageret er tomt'}</h3>
+                        <p class="helper-text">${hasAny ? 'Prøv et annet søkeord eller nullstill filtrene.' : 'Trykk på «Legg til vare» for å ta bilde av første vare og registrere utløpsdato.'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            elItemsList.innerHTML = filtered.map((item) => {
+                const st = getExpiryStatus(item.expiryDate);
+                const thumbHtml = item.image
+                    ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" data-lightbox-src="${item.image}">`
+                    : `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
+
+                const locHtml = item.location
+                    ? `<div class="item-meta"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${escapeHtml(item.location)}</span></div>`
+                    : '';
+
+                const notesHtml = item.notes
+                    ? `<p class="item-notes">${escapeHtml(item.notes)}</p>`
+                    : '';
+
+                return `
+                    <article class="item-card ${st.cardClass}" data-id="${escapeHtml(item.id)}">
+                        <div class="item-thumb">${thumbHtml}</div>
+                        <div class="item-body">
+                            <div class="item-top">
+                                <h3 class="item-name">${escapeHtml(item.name)}</h3>
+                                <button type="button" class="btn-edit-small" data-edit-id="${escapeHtml(item.id)}" aria-label="Rediger ${escapeHtml(item.name)}">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                </button>
+                            </div>
+                            <div class="badges-row">
+                                <span class="badge badge-cat">${escapeHtml(item.category || 'Annet')}</span>
+                                <span class="badge ${st.badgeClass}">${escapeHtml(st.label)}</span>
+                            </div>
+                            ${locHtml}
+                            ${notesHtml}
+                            <div class="item-footer">
+                                <span class="unit-label">${escapeHtml(item.unit || 'stk')}</span>
+                                <div class="qty-control">
+                                    <button type="button" class="qty-btn" data-qty-id="${escapeHtml(item.id)}" data-delta="-1" aria-label="Reduser antall">&minus;</button>
+                                    <span class="qty-val">${Number(item.quantity) || 0}</span>
+                                    <button type="button" class="qty-btn plus" data-qty-id="${escapeHtml(item.id)}" data-delta="1" aria-label="Øk antall">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function setStatusFilter(status) {
+            filterStatus = status;
+            document.querySelectorAll('.pill[data-status-filter]').forEach((btn) => {
+                btn.classList.toggle('active', btn.dataset.statusFilter === status);
+            });
+            renderItems();
+        }
+
+        // ============================================================================
+        // 7. MODALER, TOAST & BEKREFTELSE
+        // ============================================================================
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = `toast toast-${type}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s';
+                setTimeout(() => el.remove(), 260);
+            }, 3200);
+        }
+
+        function showConfirm({ title, desc, buttons }) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-desc').textContent = desc;
+            const actionsEl = document.getElementById('confirm-actions');
+            actionsEl.innerHTML = '';
+
+            buttons.forEach((b) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `btn ${b.cls || 'btn-secondary'}`;
+                btn.textContent = b.label;
+                btn.onclick = () => {
+                    confirmModal.classList.add('hidden');
+                    if (b.onClick) b.onClick();
+                };
+                actionsEl.appendChild(btn);
+            });
+
+            confirmModal.classList.remove('hidden');
+        }
+
+        function setPreviewImage(dataUrl) {
+            currentImageDataUrl = dataUrl || null;
+            if (currentImageDataUrl) {
+                imgPreview.src = currentImageDataUrl;
+                imgPreviewBox.classList.remove('hidden');
+                btnAnalyzeAi.classList.remove('hidden');
+                const kb = Math.max(1, Math.round((currentImageDataUrl.length * 0.75) / 1024));
+                imgSizeBadge.textContent = `${kb} KB`;
+                imgSizeBadge.classList.remove('hidden');
+            } else {
+                imgPreview.src = '';
+                imgPreviewBox.classList.add('hidden');
+                btnAnalyzeAi.classList.add('hidden');
+                imgSizeBadge.classList.add('hidden');
+            }
+        }
+
+        function openItemModal(item = null) {
+            itemForm.reset();
+            if (item) {
+                document.getElementById('item-modal-title').textContent = 'Rediger vare';
+                inputId.value = item.id;
+                inputName.value = item.name || '';
+                inputCategory.value = VALID_CATEGORIES.includes(item.category) ? item.category : 'Annet';
+                inputQty.value = item.quantity ?? 1;
+                inputUnit.value = VALID_UNITS.includes(item.unit) ? item.unit : 'stk';
+                const hasExpiry = Boolean(item.expiryDate);
+                inputNoExpiry.checked = !hasExpiry;
+                inputExpiry.disabled = !hasExpiry;
+                inputExpiry.value = item.expiryDate || '';
+                inputLocation.value = item.location || '';
+                inputNotes.value = item.notes || '';
+                setPreviewImage(item.image || null);
+                btnDeleteItem.classList.remove('hidden');
+            } else {
+                document.getElementById('item-modal-title').textContent = 'Legg til ny vare';
+                inputId.value = '';
+                inputCategory.value = 'Hermetikk';
+                inputQty.value = 1;
+                inputUnit.value = 'stk';
+                inputNoExpiry.checked = false;
+                inputExpiry.disabled = false;
+                inputExpiry.value = '';
+                setPreviewImage(null);
+                btnDeleteItem.classList.add('hidden');
+            }
+            itemModal.classList.remove('hidden');
+        }
+
+        function closeItemModal() {
+            itemModal.classList.add('hidden');
+        }
+
+        function switchSettingsTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach((b) => {
+                b.classList.toggle('active', b.dataset.tab === tabName);
+            });
+            ['backup', 'ai', 'pwa'].forEach((t) => {
+                const el = document.getElementById(`tab-${t}`);
+                if (el) el.classList.toggle('hidden', t !== tabName);
+            });
+        }
+
+        function openSettingsModal(initialTab = 'backup') {
+            document.getElementById('input-api-key').value = localStorage.getItem(LS_API_KEY) || '';
+            document.getElementById('select-ai-model').value = getActiveModel();
+            updateStats();
+            switchSettingsTab(initialTab);
+            settingsModal.classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            settingsModal.classList.add('hidden');
+        }
+
+        function openLightbox(src) {
+            document.getElementById('lightbox-img').src = src;
+            lightbox.classList.remove('hidden');
+        }
+
+        // ============================================================================
+        // 8. SIKKERHETSKOPI, EKSPORT & IMPORT
+        // ============================================================================
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function exportJSON() {
+            const payload = {
+                app: 'Beredskapslager',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                items: allItems
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const dateTag = new Date().toISOString().slice(0, 10);
+            downloadBlob(blob, `beredskapslager-backup-${dateTag}.json`);
+            showToast('Sikkerhetskopi (JSON) lastet ned!', 'success');
+        }
+
+        function exportCSV() {
+            const headers = ['Varenavn', 'Kategori', 'Antall', 'Enhet', 'Utløpsdato', 'Status', 'Lagringssted', 'Notat'];
+            const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+            const rows = allItems.map((it) => {
+                const st = getExpiryStatus(it.expiryDate);
+                return [
+                    it.name,
+                    it.category,
+                    it.quantity,
+                    it.unit,
+                    it.expiryDate || '',
+                    st.label,
+                    it.location || '',
+                    it.notes || ''
+                ].map(escapeCsv).join(';');
+            });
+            const csv = '\uFEFF' + [headers.map(escapeCsv).join(';'), ...rows].join('\r\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const dateTag = new Date().toISOString().slice(0, 10);
+            downloadBlob(blob, `beredskapslager-${dateTag}.csv`);
+            showToast('Excel-fil (CSV) lastet ned!', 'success');
+        }
+
+        async function handleImportJSON(file) {
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                const imported = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : null);
+                if (!imported) throw new Error('Ugyldig backup-fil.');
+
+                const validItems = imported.filter((x) => x && typeof x.name === 'string').map((x) => ({
+                    id: x.id || generateId(),
+                    name: x.name,
+                    category: VALID_CATEGORIES.includes(x.category) ? x.category : 'Annet',
+                    quantity: Number(x.quantity) || 0,
+                    unit: VALID_UNITS.includes(x.unit) ? x.unit : 'stk',
+                    expiryDate: x.expiryDate || '',
+                    location: x.location || '',
+                    notes: x.notes || '',
+                    image: x.image || null,
+                    createdAt: x.createdAt || Date.now(),
+                    updatedAt: Date.now()
+                }));
+
+                showConfirm({
+                    title: `Importer ${validItems.length} varer`,
+                    desc: 'Vil du slå sammen de importerte varene med lageret ditt, eller erstatte alt som ligger der fra før?',
+                    buttons: [
+                        { label: 'Avbryt', cls: 'btn-secondary' },
+                        {
+                            label: 'Slå sammen',
+                            cls: 'btn-primary',
+                            onClick: async () => {
+                                for (const it of validItems) await dbPut(it);
+                                await refreshAll();
+                                showToast(`${validItems.length} varer importert og slått sammen!`, 'success');
+                            }
+                        },
+                        {
+                            label: 'Erstatt alt',
+                            cls: 'btn-danger-solid',
+                            onClick: async () => {
+                                await dbClear();
+                                for (const it of validItems) await dbPut(it);
+                                await refreshAll();
+                                showToast(`Lageret ble erstattet med ${validItems.length} varer.`, 'success');
+                            }
+                        }
+                    ]
+                });
+            } catch (err) {
+                showToast(`Import feilet: ${err.message}`, 'error');
+            }
+        }
+
+        // ============================================================================
+        // 9. HENDELSESHÅNDTERING (EVENTS)
+        // ============================================================================
+
+        function bindEvents() {
+            // Toppbar & FAB
+            document.getElementById('btn-add-item').onclick = () => openItemModal(null);
+            document.getElementById('btn-open-settings').onclick = () => openSettingsModal('backup');
+            document.getElementById('stat-storage-card').onclick = () => openSettingsModal('backup');
+
+            // Lukk modaler
+            document.getElementById('btn-close-item-modal').onclick = closeItemModal;
+            document.getElementById('btn-close-settings').onclick = closeSettingsModal;
+            itemModal.onclick = (e) => { if (e.target === itemModal) closeItemModal(); };
+            settingsModal.onclick = (e) => { if (e.target === settingsModal) closeSettingsModal(); };
+            confirmModal.onclick = (e) => { if (e.target === confirmModal) confirmModal.classList.add('hidden'); };
+
+            // Lightbox
+            document.getElementById('btn-close-lightbox').onclick = () => lightbox.classList.add('hidden');
+            lightbox.onclick = (e) => { if (e.target === lightbox) lightbox.classList.add('hidden'); };
+
+            // Dashboard kort-filter
+            document.querySelectorAll('.stat-card[data-card-filter]').forEach((card) => {
+                card.onclick = () => setStatusFilter(card.dataset.cardFilter);
+            });
+
+            // Status-piller
+            document.querySelectorAll('.pill[data-status-filter]').forEach((pill) => {
+                pill.onclick = () => setStatusFilter(pill.dataset.statusFilter);
+            });
+
+            // Søk, kategori & sortering
+            document.getElementById('search-input').oninput = (e) => {
+                searchQuery = e.target.value;
+                renderItems();
+            };
+            document.getElementById('category-filter').onchange = (e) => {
+                filterCategory = e.target.value;
+                renderItems();
+            };
+            document.getElementById('sort-select').onchange = (e) => {
+                sortMode = e.target.value;
+                renderItems();
+            };
+
+            // Delegerte klikk i varelisten (rediger, +/- antall, lightbox)
+            elItemsList.onclick = async (e) => {
+                const lightboxImg = e.target.closest('[data-lightbox-src]');
+                if (lightboxImg) {
+                    openLightbox(lightboxImg.dataset.lightboxSrc);
+                    return;
+                }
+
+                const editBtn = e.target.closest('[data-edit-id]');
+                if (editBtn) {
+                    const item = allItems.find((i) => i.id === editBtn.dataset.editId);
+                    if (item) openItemModal(item);
+                    return;
+                }
+
+                const qtyBtn = e.target.closest('[data-qty-id]');
+                if (qtyBtn) {
+                    const id = qtyBtn.dataset.qtyId;
+                    const delta = Number(qtyBtn.dataset.delta);
+                    const item = allItems.find((i) => i.id === id);
+                    if (!item) return;
+                    const nextQty = Math.max(0, (Number(item.quantity) || 0) + delta);
+                    item.quantity = nextQty;
+                    item.updatedAt = Date.now();
+                    await dbPut(item);
+                    await refreshAll();
+                }
+            };
+
+            // Bildeopplasting (kamera & galleri)
+            const handleImagePick = async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                try {
+                    const compressed = await compressImage(file);
+                    setPreviewImage(compressed);
+                } catch (err) {
+                    showToast(err.message, 'error');
+                }
+            };
+            document.getElementById('input-camera').onchange = handleImagePick;
+            document.getElementById('input-gallery').onchange = handleImagePick;
+            document.getElementById('btn-remove-img').onclick = () => setPreviewImage(null);
+            btnAnalyzeAi.onclick = analyzeImageWithAI;
+
+            // Ingen utløpsdato checkbox
+            inputNoExpiry.onchange = () => {
+                inputExpiry.disabled = inputNoExpiry.checked;
+                if (inputNoExpiry.checked) inputExpiry.value = '';
+            };
+
+            // Lagre vare
+            itemForm.onsubmit = async (e) => {
+                e.preventDefault();
+                const name = inputName.value.trim();
+                if (!name) {
+                    showToast('Varenavn må fylles ut.', 'error');
+                    return;
+                }
+                const existing = inputId.value ? allItems.find((i) => i.id === inputId.value) : null;
+                const item = {
+                    id: existing ? existing.id : generateId(),
+                    name,
+                    category: inputCategory.value,
+                    quantity: Math.max(0, Number(inputQty.value) || 0),
+                    unit: inputUnit.value,
+                    expiryDate: inputNoExpiry.checked ? '' : inputExpiry.value,
+                    location: inputLocation.value.trim(),
+                    notes: inputNotes.value.trim(),
+                    image: currentImageDataUrl,
+                    createdAt: existing ? existing.createdAt : Date.now(),
+                    updatedAt: Date.now()
+                };
+                await dbPut(item);
+                await refreshAll();
+                closeItemModal();
+                showToast(existing ? 'Vare oppdatert!' : 'Vare lagret lokalt!', 'success');
+            };
+
+            // Slett enkeltvare
+            btnDeleteItem.onclick = () => {
+                const id = inputId.value;
+                if (!id) return;
+                showConfirm({
+                    title: 'Slett vare?',
+                    desc: 'Varen og bildet fjernes permanent fra denne enheten.',
+                    buttons: [
+                        { label: 'Avbryt', cls: 'btn-secondary' },
+                        {
+                            label: 'Slett',
+                            cls: 'btn-danger-solid',
+                            onClick: async () => {
+                                await dbDelete(id);
+                                await refreshAll();
+                                closeItemModal();
+                                showToast('Vare slettet.', 'info');
+                            }
+                        }
+                    ]
+                });
+            };
+
+            // Innstillinger-faner
+            document.querySelectorAll('.tab-btn').forEach((btn) => {
+                btn.onclick = () => switchSettingsTab(btn.dataset.tab);
+            });
+
+            // Sikkerhetskopi & eksport
+            document.getElementById('btn-export-json').onclick = exportJSON;
+            document.getElementById('btn-export-csv').onclick = exportCSV;
+            document.getElementById('input-import-json').onchange = (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) handleImportJSON(file);
+            };
+
+            // Tøm hele lageret (dobbel bekreftelse)
+            document.getElementById('btn-clear-all-start').onclick = () => {
+                showConfirm({
+                    title: 'Tøm hele lageret?',
+                    desc: `Dette vil slette alle ${allItems.length} varer og bilder lokalt. Har du tatt sikkerhetskopi (JSON) først?`,
+                    buttons: [
+                        { label: 'Avbryt', cls: 'btn-secondary' },
+                        {
+                            label: 'Ja, tøm alt',
+                            cls: 'btn-danger-solid',
+                            onClick: async () => {
+                                await dbClear();
+                                await refreshAll();
+                                closeSettingsModal();
+                                showToast('Hele lageret er tømt.', 'info');
+                            }
+                        }
+                    ]
+                });
+            };
+
+            // Gemini API-nøkkel
+            document.getElementById('btn-toggle-key').onclick = () => {
+                const inp = document.getElementById('input-api-key');
+                inp.type = inp.type === 'password' ? 'text' : 'password';
+            };
+            document.getElementById('btn-save-api-key').onclick = () => {
+                const key = document.getElementById('input-api-key').value.trim();
+                const model = document.getElementById('select-ai-model').value;
+                if (key) localStorage.setItem(LS_API_KEY, key);
+                else localStorage.removeItem(LS_API_KEY);
+                localStorage.setItem(LS_AI_MODEL, model);
+                showToast('AI-innstillinger lagret lokalt!', 'success');
+            };
+            document.getElementById('btn-test-api-key').onclick = testApiKey;
+
             // Last ned manifest.json
             document.getElementById('btn-download-manifest').onclick = () => {
                 const blob = new Blob([JSON.stringify(buildManifestObject(), null, 2)], { type: 'application/manifest+json' });
@@ -1732,7 +2570,7 @@ self.addEventListener('fetch', (e) => {
         }
 
         // ============================================================================
-        // 9. OPPSTART
+        // 10. OPPSTART
         // ============================================================================
 
         window.addEventListener('DOMContentLoaded', async () => {

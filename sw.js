@@ -1,7 +1,7 @@
 // Service worker for beredskapslageret.
 // Nett først, cache som reserve: en ny index.html vises med en gang den er lastet opp,
 // og appen virker fortsatt uten nett med sist kjente versjon.
-const CACHE_NAME = 'beredskapslager-v5';
+const CACHE_NAME = 'beredskapslager-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -47,6 +47,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return; // Gemini-kall o.l. går rett på nett
+  if (url.pathname.includes('/api/webhook/') || url.pathname.includes('/beredskap-data/')) return; // synk går alltid på nett
   e.respondWith(
     fetch(e.request)
       .then((res) => {

@@ -1070,6 +1070,18 @@
         .fab-small { display: inline-flex; align-items: center; gap: 7px; padding: 13px 15px; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--border-light); color: var(--text-primary); font-size: 0.88rem; font-weight: 700; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); }
         .barcode-line { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text-secondary); margin: -6px 0 0; }
         .barcode-line code { background: var(--bg-input); padding: 1px 6px; border-radius: 4px; }
+        .date-photo-box { border: 1px dashed var(--warning-border); background: var(--warning-bg); border-radius: var(--radius-lg); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+        .date-photo-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 0.88rem; }
+        .date-photo-preview { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: var(--text-secondary); }
+        .date-photo-preview img { width: 64px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+        .date-text-line { font-size: 0.78rem; color: var(--text-secondary); margin: 6px 0 0; }
+        .link-btn { background: none; border: none; color: var(--accent-hover); font-size: 0.8rem; padding: 0; text-decoration: underline; cursor: pointer; }
+        .badge-tolkes { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: #7dd3fc; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .is-syncing svg { animation: spin 1s linear infinite; }
+        .sync-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); margin-left: 4px; vertical-align: middle; }
+        .sync-dot.ok { background: var(--accent); }
+        .sync-dot.err { background: var(--danger); }
         .hb-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 26px; }
         .hb-nav .btn { flex: 1; }
         #print-root { display: none; }
@@ -1115,6 +1127,9 @@
                 </div>
             </div>
             <div style="display:flex; gap:8px; flex-shrink:0;">
+            <button id="btn-sync-top" type="button" class="btn-icon-label hidden" aria-label="Synk med Home Assistant nå" title="Synk med HA">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg>
+            </button>
             <button id="btn-open-handbook" type="button" class="btn-icon-label" aria-label="Håndbok: tips, oppskrifter og sjekklister">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                 <span class="btn-text-hide-xs">Håndbok</span>
@@ -1336,6 +1351,30 @@
                         </label>
                     </div>
                     <input id="input-expiry" type="date" class="input-field">
+                    <p id="date-text-line" class="date-text-line hidden"></p>
+                    <button type="button" id="btn-date-photo-open" class="link-btn" style="margin-top:6px;">Les datoen fra et bilde</button>
+                    <div id="date-photo-box" class="date-photo-box hidden" style="margin-top:8px;">
+                        <div class="date-photo-head">
+                            <strong>Holdbarhetsdatoen</strong>
+                            <span class="helper-text" style="margin:0;">står ikke i strekkoden</span>
+                        </div>
+                        <div class="grid-2">
+                            <label class="btn btn-primary" style="cursor:pointer;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                                <span>Ta bilde av datoen</span>
+                                <input id="input-date-photo" type="file" accept="image/*" capture="environment" class="hidden">
+                            </label>
+                            <button type="button" id="btn-date-manual" class="btn btn-secondary">Skriv inn selv</button>
+                        </div>
+                        <div id="date-photo-preview" class="date-photo-preview hidden">
+                            <img id="date-photo-img" alt="Bilde av datoen">
+                            <span id="date-photo-status"></span>
+                            <button type="button" id="btn-date-photo-remove" class="btn-close" aria-label="Fjern datobildet" style="margin-left:auto;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                            </button>
+                        </div>
+                        <p id="date-photo-help" class="helper-text" style="margin:0;"></p>
+                    </div>
                 </div>
 
                 <!-- Lagringssted -->
@@ -1379,6 +1418,7 @@
             <!-- Faner -->
             <div class="tabs-bar">
                 <button type="button" class="tab-btn active" data-tab="backup">Sikkerhetskopi</button>
+                <button type="button" class="tab-btn" data-tab="synk">Synk med HA</button>
                 <button type="button" class="tab-btn" data-tab="ai">Gemini AI</button>
                 <button type="button" class="tab-btn" data-tab="pwa">Installer app</button>
             </div>
@@ -1477,6 +1517,32 @@
                 </div>
 
                 <!-- FANE 3: INSTALLER SOM APP (PWA) -->
+                <div id="tab-synk" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+                    <p class="helper-text" style="margin:0;">Alle enhetene i huset deler ett lager på Home Assistant-boksen (AppDaemon). Endringer sendes når du lagrer, og lageret hentes når appen åpnes og når du trykker på synk-pila øverst. Uten nett jobber appen lokalt og synker neste gang. Bilder av datoer blir tolket på boksen, og du får varsel når datoen er lest.</p>
+                    <div>
+                        <label for="input-synk-url" class="form-label">HA-adresse</label>
+                        <input id="input-synk-url" type="url" class="input-field" placeholder="https://xxxxxxxx.ui.nabu.casa" autocomplete="off" autocapitalize="off" spellcheck="false">
+                    </div>
+                    <div>
+                        <label for="input-synk-nokkel" class="form-label">Synk-nøkkel</label>
+                        <div class="pass-wrap">
+                            <input id="input-synk-nokkel" type="password" class="input-field" placeholder="32 tegn fra AppDaemon sin secrets.yaml" autocomplete="off">
+                            <button type="button" id="btn-toggle-synk-nokkel" class="pass-toggle" aria-label="Vis eller skjul nøkkel">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <label style="display:flex; align-items:center; gap:10px; font-size:0.9rem;">
+                        <input id="input-synk-auto" type="checkbox" checked> Synk automatisk (ved lagring og når appen åpnes)
+                    </label>
+                    <div class="grid-2">
+                        <button type="button" id="btn-save-synk" class="btn btn-primary">Lagre</button>
+                        <button type="button" id="btn-synk-naa" class="btn btn-secondary">Synk nå</button>
+                    </div>
+                    <p id="synk-status" class="helper-text" style="margin:0;">Ikke satt opp.</p>
+                    <p class="helper-text" style="margin:0;">Synk-nøkkelen er det eneste passordet, så del den bare med husstanden. Nettleseren husker adressen og nøkkelen på denne enheten.</p>
+                </div>
+
                 <div id="tab-pwa" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
                     <div class="box-card">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -1617,7 +1683,7 @@
 
         // --- KONSTANTER & KONFIGURASJON ---
         const DB_NAME = 'BeredskapslagerDB';
-        const DB_VERSION = 1;
+        const DB_VERSION = 2;              // v2: gravsteiner og meta (synk)
         const STORE_NAME = 'items';
         const SOON_DAYS = 30;
         const MAX_IMG_DIM = 800;
@@ -1626,6 +1692,11 @@
         const LS_API_KEY = 'beredskap_gemini_api_key';
         const LS_AI_MODEL = 'beredskap_gemini_model';
         const RUNTIME_FALLBACK_KEY = '';
+        const LS_SYNK = 'beredskap_synk';
+        const TOMB_STORE = 'tombstones';
+        const META_STORE = 'meta';
+        const DATE_IMG_DIM = 1280;
+        const DATE_IMG_QUALITY = 0.8;
         const LS_AI_MODELS = 'beredskap_gemini_models';
         const LS_BARCODES = 'beredskap_barcodes';
         const DEFAULT_MODELS = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.5-flash-lite'];
@@ -1828,6 +1899,12 @@
                     if (!database.objectStoreNames.contains(STORE_NAME)) {
                         database.createObjectStore(STORE_NAME, { keyPath: 'id' });
                     }
+                    if (!database.objectStoreNames.contains(TOMB_STORE)) {
+                        database.createObjectStore(TOMB_STORE, { keyPath: 'id' });
+                    }
+                    if (!database.objectStoreNames.contains(META_STORE)) {
+                        database.createObjectStore(META_STORE, { keyPath: 'k' });
+                    }
                 };
                 req.onsuccess = (e) => {
                     db = e.target.result;
@@ -1873,6 +1950,20 @@
             });
         }
 
+        function dbStoreOp(store, mode, fn) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(store, mode);
+                const req = fn(tx.objectStore(store));
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        const tombAll = () => dbStoreOp(TOMB_STORE, 'readonly', (st) => st.getAll());
+        const tombPut = (id, ts) => dbStoreOp(TOMB_STORE, 'readwrite', (st) => st.put({ id, ts }));
+        const tombDel = (id) => dbStoreOp(TOMB_STORE, 'readwrite', (st) => st.delete(id));
+        const metaGet = async (k, std = null) => { const r = await dbStoreOp(META_STORE, 'readonly', (st) => st.get(k)); return r ? r.v : std; };
+        const metaSet = (k, v) => dbStoreOp(META_STORE, 'readwrite', (st) => st.put({ k, v }));
+
         function formatBytes(bytes) {
             if (!bytes || bytes <= 0) return '0 KB';
             if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -1891,7 +1982,7 @@
         // 3. BILDEKOMPRIMERING (MAKS 800 PX, JPEG 0.7)
         // ============================================================================
 
-        function compressImage(file) {
+        function compressImage(file, maxDim = MAX_IMG_DIM, quality = IMG_QUALITY) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onerror = () => reject(new Error('Kunne ikke lese bildefilen.'));
@@ -1901,13 +1992,13 @@
                     img.onload = () => {
                         let w = img.width;
                         let h = img.height;
-                        if (w > MAX_IMG_DIM || h > MAX_IMG_DIM) {
+                        if (w > maxDim || h > maxDim) {
                             if (w >= h) {
-                                h = Math.round((h * MAX_IMG_DIM) / w);
-                                w = MAX_IMG_DIM;
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
                             } else {
-                                w = Math.round((w * MAX_IMG_DIM) / h);
-                                h = MAX_IMG_DIM;
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
                             }
                         }
                         const canvas = document.createElement('canvas');
@@ -1915,7 +2006,7 @@
                         canvas.height = h;
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, w, h);
-                        const dataUrl = canvas.toDataURL('image/jpeg', IMG_QUALITY);
+                        const dataUrl = canvas.toDataURL('image/jpeg', quality);
                         resolve(dataUrl);
                     };
                     img.src = e.target.result;
@@ -2210,7 +2301,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
             elStatExpired.textContent = expiredCount;
             elStatSoon.textContent = soonCount;
             elStatStorage.textContent = sizeStr;
-            elHeaderStorage.textContent = `${allItems.length} varer · ${sizeStr} lokalt`;
+            elHeaderStorage.textContent = `${allItems.length} varer · ${sizeStr}${synkTekstKort()}`;
 
             const settingsCount = document.getElementById('settings-item-count');
             const settingsSize = document.getElementById('settings-storage-size');
@@ -2287,6 +2378,8 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                             <div class="badges-row">
                                 <span class="badge badge-cat">${escapeHtml(item.category || 'Annet')}</span>
                                 <span class="badge ${st.badgeClass}">${escapeHtml(st.label)}</span>
+                                ${!item.expiryDate && (item.dateStatus === 'ny' || item.dateStatus === 'tolkes') ? '<span class="badge badge-tolkes">Dato tolkes …</span>' : ''}
+                                ${!item.expiryDate && item.dateStatus === 'feilet' ? '<span class="badge badge-soon">Dato ikke lest</span>' : ''}
                             </div>
                             ${locHtml}
                             ${notesHtml}
@@ -2384,6 +2477,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 inputNotes.value = item.notes || '';
                 setPreviewImage(item.image || null);
                 showBarcodeLine(item.barcode || '');
+                resetDatePhoto(item);
                 btnDeleteItem.classList.remove('hidden');
             } else {
                 document.getElementById('item-modal-title').textContent = 'Legg til ny vare';
@@ -2396,6 +2490,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 inputExpiry.value = '';
                 setPreviewImage(null);
                 showBarcodeLine('');
+                resetDatePhoto(null);
                 btnDeleteItem.classList.add('hidden');
             }
             itemModal.classList.remove('hidden');
@@ -2409,13 +2504,18 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
             document.querySelectorAll('.tab-btn').forEach((b) => {
                 b.classList.toggle('active', b.dataset.tab === tabName);
             });
-            ['backup', 'ai', 'pwa'].forEach((t) => {
+            ['backup', 'synk', 'ai', 'pwa'].forEach((t) => {
                 const el = document.getElementById(`tab-${t}`);
                 if (el) el.classList.toggle('hidden', t !== tabName);
             });
         }
 
         function openSettingsModal(initialTab = 'backup') {
+            const so = synkOppsett(true);
+            document.getElementById('input-synk-url').value = so.url || (location.origin.startsWith('http') && !/github\.io$/.test(location.hostname) && location.hostname !== 'localhost' ? location.origin : '');
+            document.getElementById('input-synk-nokkel').value = so.key || '';
+            document.getElementById('input-synk-auto').checked = so.auto !== false;
+            visSynkStatus();
             document.getElementById('input-api-key').value = localStorage.getItem(LS_API_KEY) || '';
             fillModelSelect(getActiveModel());
             updateStats();
@@ -2452,7 +2552,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 app: 'Beredskapslager',
                 version: 1,
                 exportedAt: new Date().toISOString(),
-                items: allItems
+                items: allItems.map((it) => { const k = { ...it }; delete k.dateImage; return k; })
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const dateTag = new Date().toISOString().slice(0, 10);
@@ -2501,7 +2601,10 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                     location: x.location || '',
                     notes: x.notes || '',
                     image: x.image || null,
+                    imageRev: x.image ? Date.now() : 0,
                     barcode: typeof x.barcode === 'string' ? x.barcode.replace(/\D/g, '').slice(0, 14) : '',
+                    dateStatus: typeof x.dateStatus === 'string' ? x.dateStatus : '',
+                    dateText: typeof x.dateText === 'string' ? x.dateText.slice(0, 200) : '',
                     createdAt: x.createdAt || Date.now(),
                     updatedAt: Date.now()
                 }));
@@ -2518,6 +2621,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                                 for (const it of validItems) await dbPut(it);
                                 await refreshAll();
                                 showToast(`${validItems.length} varer importert og slått sammen!`, 'success');
+                                scheduleSync();
                             }
                         },
                         {
@@ -2528,6 +2632,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                                 for (const it of validItems) await dbPut(it);
                                 await refreshAll();
                                 showToast(`Lageret ble erstattet med ${validItems.length} varer.`, 'success');
+                                scheduleSync();
                             }
                         }
                     ]
@@ -2608,6 +2713,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                     item.updatedAt = Date.now();
                     await dbPut(item);
                     await refreshAll();
+                    scheduleSync();
                 }
             };
 
@@ -2653,15 +2759,32 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                     location: inputLocation.value.trim(),
                     notes: inputNotes.value.trim(),
                     image: currentImageDataUrl,
+                    imageRev: existing && existing.image === currentImageDataUrl ? (existing.imageRev || 0) : Date.now(),
                     barcode: (inputBarcode.value || (existing && existing.barcode) || '').trim(),
+                    dateStatus: existing ? (existing.dateStatus || '') : '',
+                    dateText: existing ? (existing.dateText || '') : '',
                     createdAt: existing ? existing.createdAt : Date.now(),
                     updatedAt: Date.now()
                 };
+                let datoMelding = '';
+                if (currentDateImageDataUrl && !item.expiryDate) {
+                    if (synkOppsett()) {
+                        item.dateImage = currentDateImageDataUrl;
+                        item.dateStatus = 'ny';
+                        item.dateText = 'Datobildet sendes til tolking på HA-boksen';
+                        datoMelding = ' Datoen tolkes på HA-boksen, du får varsel.';
+                    }
+                } else if (item.expiryDate && existing && !existing.expiryDate && existing.dateStatus) {
+                    item.dateStatus = '';
+                    item.dateText = '';
+                }
+                if (item.expiryDate && item.dateStatus === 'feilet') { item.dateStatus = ''; item.dateText = ''; }
                 await dbPut(item);
                 if (item.barcode) barcodeCacheSet(item.barcode, { name: item.name, category: item.category });
                 await refreshAll();
                 closeItemModal();
-                showToast(existing ? 'Vare oppdatert!' : 'Vare lagret lokalt!', 'success');
+                showToast((existing ? 'Vare oppdatert!' : 'Vare lagret!') + datoMelding, 'success');
+                if (item.dateImage) syncNow({ stille: true }); else scheduleSync();
             };
 
             // Slett enkeltvare
@@ -2670,7 +2793,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 if (!id) return;
                 showConfirm({
                     title: 'Slett vare?',
-                    desc: 'Varen og bildet fjernes permanent fra denne enheten.',
+                    desc: synkOppsett() ? 'Varen og bildet fjernes her og på HA og de andre enhetene ved neste synk.' : 'Varen og bildet fjernes permanent fra denne enheten.',
                     buttons: [
                         { label: 'Avbryt', cls: 'btn-secondary' },
                         {
@@ -2678,9 +2801,11 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                             cls: 'btn-danger-solid',
                             onClick: async () => {
                                 await dbDelete(id);
+                                await tombPut(id, Date.now());
                                 await refreshAll();
                                 closeItemModal();
                                 showToast('Vare slettet.', 'info');
+                                scheduleSync();
                             }
                         }
                     ]
@@ -2705,7 +2830,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
             document.getElementById('btn-clear-all-start').onclick = () => {
                 showConfirm({
                     title: 'Tøm hele lageret?',
-                    desc: `Dette vil slette alle ${allItems.length} varer og bilder lokalt. Har du tatt sikkerhetskopi (JSON) først?`,
+                    desc: `Dette sletter alle ${allItems.length} varer og bilder på denne enheten. Har du tatt sikkerhetskopi (JSON) først?${synkOppsett() ? ' Lageret på HA røres ikke, og hentes tilbake ved neste synk.' : ''}`,
                     buttons: [
                         { label: 'Avbryt', cls: 'btn-secondary' },
                         {
@@ -2713,9 +2838,12 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                             cls: 'btn-danger-solid',
                             onClick: async () => {
                                 await dbClear();
+                                await metaSet('lastPush', 0);
+                                await metaSet('lastVersion', 0);
                                 await refreshAll();
                                 closeSettingsModal();
-                                showToast('Hele lageret er tømt.', 'info');
+                                showToast(synkOppsett() ? 'Lokalt lager tømt. Lageret hentes fra HA ved neste synk.' : 'Hele lageret er tømt.', 'info');
+                                scheduleSync();
                             }
                         }
                     ]
@@ -2761,7 +2889,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 const swCode = `// Service worker for beredskapslageret.
 // Nett først, cache som reserve: en ny index.html vises med en gang den er lastet opp,
 // og appen virker fortsatt uten nett med sist kjente versjon.
-const CACHE_NAME = 'beredskapslager-v5';
+const CACHE_NAME = 'beredskapslager-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -2807,6 +2935,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return; // Gemini-kall o.l. går rett på nett
+  if (url.pathname.includes('/api/webhook/') || url.pathname.includes('/beredskap-data/')) return; // synk går alltid på nett
   e.respondWith(
     fetch(e.request)
       .then((res) => {
@@ -3025,13 +3154,15 @@ self.addEventListener('fetch', (e) => {
                 const info = await lookupBarcode(ean);
                 if (!info) {
                     showToast('Ukjent kode. Skriv navnet selv, så husker appen koden til neste gang.', 'info');
+                    if (!parsed.expiry && !inputExpiry.value) openDatePhotoBox();
                     inputName.focus();
                     return;
                 }
                 if (!inputName.value.trim() || !inputId.value) inputName.value = info.name;
                 if (info.category && VALID_CATEGORIES.includes(info.category) && !inputId.value) inputCategory.value = info.category;
                 if (info.quantity && !inputNotes.value.trim()) inputNotes.value = info.quantity;
-                showToast(`${info.name} (${info.source})${parsed.expiry ? '' : '. Datoen må du fylle inn, den står ikke i strekkoden.'}`, 'success');
+                showToast(`${info.name} (${info.source})`, 'success');
+                if (!parsed.expiry && !inputExpiry.value) openDatePhotoBox();
             } catch (err) {
                 showToast(`Oppslaget feilet: ${err.message}. Skriv navnet selv.`, 'error');
             }
@@ -3122,6 +3253,300 @@ self.addEventListener('fetch', (e) => {
             document.getElementById('btn-scan-manual').onclick = manualGo;
             document.getElementById('scan-manual-input').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); manualGo(); } };
             document.addEventListener('visibilitychange', () => { if (document.hidden && scanStream) closeScanner(); });
+        }
+
+        // ============================================================================
+        // 9c. SYNK MED HOME ASSISTANT (felles lager i AppDaemon) OG DATOFOTO
+        // ============================================================================
+        // inn:  POST <url>/api/webhook/beredskap_<nøkkel>  {enhet, endringer:[varer], slettet:[{id,ts}]}
+        // ut:   GET  <url>/local/beredskap-data/<nøkkel>/items.json  (+ bilder/)
+        // Nyeste updatedAt vinner, både her og på boksen. Slettinger sendes som gravsteiner.
+
+        let currentDateImageDataUrl = null;
+        let syncTimer = null;
+        let syncBusy = false;
+        let syncStatusText = '';
+        let syncOk = null;
+
+        function synkOppsett(alt = false) {
+            let o = {};
+            try { o = JSON.parse(localStorage.getItem(LS_SYNK) || '{}'); } catch { o = {}; }
+            if (alt) return o;
+            if (!o.url || !o.key) return null;
+            return o;
+        }
+
+        function synkEnhet() {
+            const o = synkOppsett(true);
+            if (o.device) return o.device;
+            o.device = (navigator.userAgent.includes('Android') ? 'android' : navigator.userAgent.includes('iPhone') ? 'iphone' : 'pc') + '-' + Math.random().toString(36).slice(2, 8);
+            localStorage.setItem(LS_SYNK, JSON.stringify(o));
+            return o.device;
+        }
+
+        function synkTekstKort() {
+            const o = synkOppsett();
+            if (!o) return ' lokalt';
+            if (syncBusy) return ' · synker …';
+            if (syncOk === false) return ' · synk feilet';
+            const t = o.lastSyncAt ? new Date(o.lastSyncAt) : null;
+            return t ? ` · HA ${t.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })}` : ' · HA';
+        }
+
+        function visSynkStatus() {
+            const el = document.getElementById('synk-status');
+            const o = synkOppsett();
+            if (!o) { el.textContent = 'Ikke satt opp. Appen lagrer bare på denne enheten.'; return; }
+            const t = o.lastSyncAt ? new Date(o.lastSyncAt).toLocaleString('nb-NO') : 'aldri';
+            el.textContent = `Sist synket: ${t}${o.lastVersion ? ` (versjon ${o.lastVersion})` : ''}.${syncStatusText ? ' ' + syncStatusText : ''}`;
+            el.style.color = syncOk === false ? 'var(--danger)' : '';
+        }
+
+        function visSynkKnapp() {
+            document.getElementById('btn-sync-top').classList.toggle('hidden', !synkOppsett());
+        }
+
+        function scheduleSync() {
+            const o = synkOppsett();
+            if (!o || o.auto === false) return;
+            clearTimeout(syncTimer);
+            syncTimer = setTimeout(() => syncNow({ stille: true }), 1500);
+        }
+
+        async function hentBilde(url) {
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const blob = await res.blob();
+            return await new Promise((resolve, reject) => {
+                const r = new FileReader();
+                r.onload = () => resolve(r.result);
+                r.onerror = () => reject(new Error('kunne ikke lese bildet'));
+                r.readAsDataURL(blob);
+            });
+        }
+
+        async function syncNow({ stille = false } = {}) {
+            const o = synkOppsett();
+            if (!o) { if (!stille) { showToast('Sett opp synk under Innstillinger → Synk med HA.', 'info'); openSettingsModal('synk'); } return false; }
+            if (syncBusy) return false;
+            if (!navigator.onLine) { if (!stille) showToast('Ingen nettforbindelse. Synker neste gang.', 'info'); return false; }
+            syncBusy = true;
+            syncStatusText = '';
+            document.getElementById('btn-sync-top').classList.add('is-syncing');
+            updateStats();
+            const base = o.url.replace(/\/+$/, '');
+            const dataBase = `${base}/local/beredskap-data/${encodeURIComponent(o.key)}`;
+            try {
+                const lastPush = Number(await metaGet('lastPush', 0)) || 0;
+                const naa = Date.now();
+                const lokale = await dbGetAll();
+                const tombs = await tombAll();
+
+                // 1. send det som er endret her siden sist
+                const endringer = lokale.filter((it) => (it.updatedAt || 0) > lastPush).map((it) => {
+                    const ut = { ...it };
+                    delete ut.image;
+                    delete ut.dateImage;
+                    if ((it.imageRev || 0) > lastPush) ut.image = it.image || '';
+                    if (it.dateImage && it.dateStatus === 'ny') ut.dateImage = it.dateImage;
+                    return ut;
+                });
+                const slettet = tombs.filter((t) => t.ts > lastPush).map((t) => ({ id: t.id, ts: t.ts }));
+                let sendt = false;
+                if (endringer.length || slettet.length) {
+                    const res = await fetch(`${base}/api/webhook/beredskap_${encodeURIComponent(o.key)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ enhet: synkEnhet(), endringer, slettet, tid: naa })
+                    });
+                    if (!res.ok) throw new Error(`HA svarte ${res.status} på sendingen`);
+                    sendt = true;
+                }
+
+                // 2. hent hele lageret (vent litt til boksen har tatt det inn)
+                let remote = null;
+                const forrige = Number(o.lastVersion || 0);
+                for (let fors = 0; fors < (sendt ? 6 : 1); fors++) {
+                    if (fors) await new Promise((r) => setTimeout(r, 900));
+                    const res = await fetch(`${dataBase}/items.json?t=${Date.now()}`, { cache: 'no-store' });
+                    if (res.status === 404) throw new Error('Fant ikke lageret på HA (404). Er nøkkelen riktig og AppDaemon-appen i gang?');
+                    if (!res.ok) throw new Error(`HA svarte ${res.status} ved henting`);
+                    remote = await res.json();
+                    if (!sendt || Number(remote.versjon || 0) > forrige) break;
+                }
+                if (!remote || !Array.isArray(remote.varer)) throw new Error('Uventet svar fra HA.');
+
+                // 3. slå sammen inn i det lokale lageret
+                const lokalKart = Object.fromEntries(lokale.map((it) => [it.id, it]));
+                const remoteIder = new Set();
+                let hentet = 0;
+                for (const rv of remote.varer) {
+                    remoteIder.add(rv.id);
+                    const lv = lokalKart[rv.id];
+                    if (lv && (lv.updatedAt || 0) > (rv.updatedAt || 0)) continue;
+                    const ny = { ...rv };
+                    const bildeSti = rv.image;
+                    delete ny.image;
+                    ny.image = lv ? lv.image : null;
+                    if (bildeSti) {
+                        if (!lv || !lv.image || (lv.imageRev || 0) !== (rv.imageRev || 0)) {
+                            try { ny.image = await hentBilde(`${dataBase}/${bildeSti}`); } catch { ny.image = lv ? lv.image : null; }
+                        }
+                    } else {
+                        ny.image = null;
+                    }
+                    if (!lv || JSON.stringify(lv) !== JSON.stringify(ny)) {
+                        await dbPut(ny);
+                        hentet++;
+                    }
+                }
+                for (const [id, ts] of Object.entries(remote.slettet || {})) {
+                    const lv = lokalKart[id];
+                    if (lv && (lv.updatedAt || 0) <= ts) { await dbDelete(id); hentet++; }
+                }
+                // sendte gravsteiner kan ryddes
+                for (const t of slettet) await tombDel(t.id);
+
+                await metaSet('lastPush', naa);
+                const oppsett = synkOppsett(true);
+                oppsett.lastSyncAt = Date.now();
+                oppsett.lastVersion = Number(remote.versjon || 0);
+                localStorage.setItem(LS_SYNK, JSON.stringify(oppsett));
+                syncOk = true;
+                syncStatusText = `${endringer.length + slettet.length} sendt, ${hentet} hentet.`;
+                await refreshAll();
+                if (!stille) showToast(`Synket med HA: ${endringer.length + slettet.length} sendt, ${hentet} hentet.`, 'success');
+                return true;
+            } catch (err) {
+                syncOk = false;
+                syncStatusText = err.message;
+                if (!stille || !syncStatusText.includes('Failed to fetch')) showToast(`Synk feilet: ${err.message}`, 'error');
+                return false;
+            } finally {
+                syncBusy = false;
+                document.getElementById('btn-sync-top').classList.remove('is-syncing');
+                updateStats();
+                visSynkStatus();
+            }
+        }
+
+        // ---- datofoto
+
+        function resetDatePhoto(item) {
+            currentDateImageDataUrl = null;
+            document.getElementById('date-photo-box').classList.add('hidden');
+            document.getElementById('date-photo-preview').classList.add('hidden');
+            document.getElementById('date-photo-img').src = '';
+            document.getElementById('date-photo-status').textContent = '';
+            const line = document.getElementById('date-text-line');
+            const tekst = item && !item.expiryDate && item.dateText ? item.dateText : (item && item.dateStatus === 'tolket' && item.dateText ? item.dateText : '');
+            line.textContent = tekst;
+            line.classList.toggle('hidden', !tekst);
+        }
+
+        function openDatePhotoBox() {
+            const box = document.getElementById('date-photo-box');
+            box.classList.remove('hidden');
+            const help = document.getElementById('date-photo-help');
+            if (synkOppsett()) help.textContent = 'Bildet sendes til HA-boksen når du lagrer, og datoen leses der. Du får varsel når den er klar.';
+            else if (getActiveApiKey()) help.textContent = 'Datoen leses av Gemini med en gang (synk med HA er ikke satt opp).';
+            else help.textContent = 'Ingen tolking er satt opp (Synk med HA eller Gemini). Skriv datoen inn selv.';
+            box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+
+        async function analyzeDateWithGemini(dataUrl) {
+            const apiKey = getActiveApiKey();
+            const model = getActiveModel();
+            const prompt = `Les holdbarhetsdatoen på bildet (best før, bør brukes innen, siste forbruksdag, BBE, EXP). Mangler dagen, bruk siste dag i måneden. Tosifret år er 20ÅÅ. Svar KUN med JSON: {"expiryDate": "YYYY-MM-DD eller tom streng", "kind": "best før|siste forbruksdag|ukjent", "text": "det du leste"}`;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: dataUrl.split(',')[1] } }] }],
+                    generationConfig: { responseMimeType: 'application/json' }
+                })
+            });
+            if (!res.ok) {
+                const errBody = await res.json().catch(() => ({}));
+                throw new Error(errBody?.error?.message || `HTTP ${res.status}`);
+            }
+            const data = await res.json();
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+            return JSON.parse(raw.replace(/```json|```/gi, '').trim());
+        }
+
+        async function handleDatePhoto(file) {
+            const status = document.getElementById('date-photo-status');
+            try {
+                const dataUrl = await compressImage(file, DATE_IMG_DIM, DATE_IMG_QUALITY);
+                currentDateImageDataUrl = dataUrl;
+                document.getElementById('date-photo-img').src = dataUrl;
+                document.getElementById('date-photo-preview').classList.remove('hidden');
+                if (synkOppsett()) {
+                    status.textContent = 'Sendes til tolking når du lagrer.';
+                    return;
+                }
+                if (getActiveApiKey()) {
+                    status.textContent = 'Leser datoen …';
+                    const r = await analyzeDateWithGemini(dataUrl);
+                    if (r.expiryDate && /^\d{4}-\d{2}-\d{2}$/.test(r.expiryDate)) {
+                        inputNoExpiry.checked = false;
+                        inputExpiry.disabled = false;
+                        inputExpiry.value = r.expiryDate;
+                        status.textContent = `${r.kind || 'Dato'}: ${formatDateNo(r.expiryDate)}. Sjekk at det stemmer.`;
+                        currentDateImageDataUrl = null;
+                    } else {
+                        status.textContent = `Fant ingen dato${r.text ? ` (${r.text})` : ''}. Skriv den inn selv.`;
+                    }
+                    return;
+                }
+                status.textContent = 'Ingen tolking satt opp. Skriv datoen inn selv.';
+            } catch (err) {
+                status.textContent = `Feil: ${err.message}`;
+            }
+        }
+
+        function bindSyncEvents() {
+            visSynkKnapp();
+            document.getElementById('btn-sync-top').onclick = () => syncNow({ stille: false });
+            document.getElementById('btn-synk-naa').onclick = () => syncNow({ stille: false });
+            document.getElementById('btn-toggle-synk-nokkel').onclick = () => {
+                const inp = document.getElementById('input-synk-nokkel');
+                inp.type = inp.type === 'password' ? 'text' : 'password';
+            };
+            document.getElementById('btn-save-synk').onclick = async () => {
+                const url = document.getElementById('input-synk-url').value.trim().replace(/\/+$/, '');
+                const key = document.getElementById('input-synk-nokkel').value.trim();
+                const auto = document.getElementById('input-synk-auto').checked;
+                if (url && !/^https?:\/\//.test(url)) { showToast('Adressen må begynne med https:// (eller http:// hjemme).', 'error'); return; }
+                if (key && !/^[A-Za-z0-9_-]{16,64}$/.test(key)) { showToast('Nøkkelen skal være 16–64 tegn, bare bokstaver, tall, - og _.', 'error'); return; }
+                const o = synkOppsett(true);
+                const nyOppsett = url !== (o.url || '') || key !== (o.key || '');
+                Object.assign(o, { url, key, auto });
+                if (nyOppsett) { o.lastVersion = 0; o.lastSyncAt = null; await metaSet('lastPush', 0); }
+                localStorage.setItem(LS_SYNK, JSON.stringify(o));
+                visSynkKnapp();
+                visSynkStatus();
+                updateStats();
+                if (url && key) { showToast('Synk lagret. Synker nå …', 'success'); syncNow({ stille: false }); }
+                else showToast('Synk er slått av. Appen lagrer bare her.', 'info');
+            };
+            document.getElementById('btn-date-photo-open').onclick = openDatePhotoBox;
+            document.getElementById('btn-date-manual').onclick = () => { document.getElementById('date-photo-box').classList.add('hidden'); inputExpiry.focus(); };
+            document.getElementById('input-date-photo').onchange = (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) handleDatePhoto(file);
+            };
+            document.getElementById('btn-date-photo-remove').onclick = () => {
+                currentDateImageDataUrl = null;
+                document.getElementById('date-photo-preview').classList.add('hidden');
+                document.getElementById('date-photo-img').src = '';
+            };
+            window.addEventListener('online', () => scheduleSync());
+            document.addEventListener('visibilitychange', () => { if (!document.hidden && synkOppsett() && synkOppsett().auto !== false) syncNow({ stille: true }); });
+            setInterval(() => { if (!document.hidden && synkOppsett() && synkOppsett().auto !== false) syncNow({ stille: true }); }, 5 * 60 * 1000);
         }
 
         // ============================================================================
@@ -3444,9 +3869,11 @@ self.addEventListener('fetch', (e) => {
             bindEvents();
             bindHandbookEvents();
             bindScannerEvents();
+            bindSyncEvents();
             try {
                 await openDB();
                 await refreshAll();
+                if (synkOppsett() && synkOppsett().auto !== false) setTimeout(() => syncNow({ stille: true }), 800);
             } catch {
                 elItemsList.innerHTML = `<div class="empty-state"><h3 style="color:var(--danger);margin:0 0 6px;">Kunne ikke åpne IndexedDB</h3><p class="helper-text">Sjekk at nettleseren ikke blokkerer lokal lagring.</p></div>`;
             }

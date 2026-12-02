@@ -21,6 +21,8 @@ Et par kilo gass holder til koking for en familie i omtrent en uke når du bare 
 
 ## Prinsipper
 
+![Høykasse: gryta pakkes inn og koker seg ferdig på restvarmen](bilder/hoykasse.svg)
+
 - Kok vann én gang og fyll termoser. Havregrøt, nudler og frysetørket mat trenger bare varmt vann.
 - Lokk på alt. En høykasse (gryta pakket inn i tepper eller dyne) koker ris og gryter ferdig uten mer energi.
 - Bløtlegg tørre bønner og erter over natten, så halveres koketiden. Eller bruk hermetiske.

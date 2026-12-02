@@ -54,7 +54,7 @@ Ved mistanke om soppforgiftning: ring Giftinformasjonen 22 59 13 00. Ta vare på
 | **Løvetann** | Blad om våren, rot om høsten | Bitre blad i salat, roten ristes til kaffeerstatning |
 | **Granskudd** | De lysegrønne skuddene i mai | C-vitamin. Te, sirup. Ikke fra barlind, som er giftig |
 | **Bjørkesevje** | Tappes i april før løvsprett | Drikkes fersk. Et lite hull, tett det igjen etterpå |
-| **Skvallerkål** | Unge blad april–juni | Ugress som smaker som spinat |
+| **Skvallerkål** | Unge blad april til frost, klipp ned for nye skudd | Hagens gratis grønnsak, smaker som persille og spinat. Oppskrifter i kapittel 11. Utenfor hagen: vær sikker på arten |
 | **Engsyre** | Blad vår og sommer | Syrlig i salat og suppe. Måtehold, mye oksalsyre |
 | **Fjellsyre** | Fjellet, sommer | Som engsyre, tradisjonell C-vitaminkilde |
 | **Ryllik, marikåpe, vendelrot** | Sommer | Te og krydder, ikke mat |

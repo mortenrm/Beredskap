@@ -21,6 +21,8 @@ Målet er et lager du faktisk spiser av og fyller på, ikke en kasse som blir gl
 | Tørket frukt, nøtter | 6–12 måneder, nøtter harskner | Tett, kjølig |
 | Tørrmelk, kakao, kaffe | 1–2 år | Tett |
 | Frysetørket turmat | 10–25 år | Uåpnet pose |
+| Edamame, frosne i belg | 12 måneder i fryser | Tiner fryseren: kok og rist dem tørre, se kapittel 11 |
+| Tørkede soyabønner | Flere år | Tett boks, tørt |
 | Potet | 4–7 måneder | 4–6 °C, mørkt, luftig |
 | Rotgrønnsaker (gulrot, kålrot, rødbet) | 3–6 måneder | 0–4 °C, fuktig, i sand eller perforert pose |
 | Løk, hvitløk | 4–8 måneder | Tørt, luftig, kjølig |
@@ -35,6 +37,8 @@ Målet er et lager du faktisk spiser av og fyller på, ikke en kasse som blir gl
 - Hold maten vekk fra gulv og yttervegg: paller eller hyller med 5–10 cm klaring, så luft kommer til og vann fra en lekkasje ikke når fram.
 
 ## Rotering
+
+![Lagerhylle: nytt inn bakerst, gammelt ut fremst, tørt i tette bokser, opp fra gulvet](bilder/lagerhylle.svg)
 
 - Nytt bakerst, gammelt fremst. Appen sorterer på utløp, bruk «Snart utløp» som handleliste.
 - Kjøp det dere faktisk spiser, og spis av lageret. Et lager av mat ingen liker, blir kastet.

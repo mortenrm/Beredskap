@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" role="img" aria-label="Plantegning av et hus der ett rom med vedovn er markert som det varme rommet, dørene til resten er lukket, tepper henger for vinduene og en CO-varsler sitter på veggen">
+  <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" font-family="inherit" font-size="13">
+    <!-- yttervegg -->
+    <rect x="40" y="40" width="380" height="220" stroke-width="4"/>
+    <!-- innervegger -->
+    <path d="M230 40v220M230 150h190M40 150h190" />
+    <!-- det varme rommet (nede til venstre) -->
+    <rect x="42" y="152" width="186" height="106" fill="var(--warning-bg, rgba(245,158,11,0.14))" stroke="none"/>
+    <!-- dører lukket (markert med strek over åpning) -->
+    <path d="M230 200v-30" stroke="var(--danger, #f43f5e)" stroke-width="5"/>
+    <path d="M120 150h30" stroke="var(--danger, #f43f5e)" stroke-width="5"/>
+    <!-- åpne dører i resten -->
+    <path d="M330 150v-28q0 28 28 28" opacity="0.5"/>
+    <path d="M300 40v28q0-28 28-28" opacity="0.5"/>
+    <!-- vinduer med tepper -->
+    <path d="M60 258h40" stroke="var(--accent, #10b981)" stroke-width="6"/>
+    <path d="M40 180v40" stroke="var(--accent, #10b981)" stroke-width="6"/>
+    <path d="M290 40h40M380 150v-40M120 40h40" opacity="0.4" stroke-width="6"/>
+    <!-- vedovn -->
+    <rect x="175" y="215" width="40" height="34" rx="4" fill="var(--warning, #f59e0b)" fill-opacity="0.35"/>
+    <path d="M195 215v-14q0-10 10-10" />
+    <path d="M190 240q-8-8 0-16 2 6 6 7-2-8 6-12 0 8 6 11z" fill="var(--warning, #f59e0b)" stroke="none"/>
+    <!-- senger / madrasser på underlag -->
+    <rect x="60" y="170" width="60" height="26" rx="4"/>
+    <rect x="60" y="205" width="60" height="26" rx="4"/>
+    <path d="M58 200h64M58 235h64" stroke-dasharray="3 3" opacity="0.6"/>
+    <!-- CO-varsler -->
+    <circle cx="150" cy="170" r="7" stroke="var(--danger, #f43f5e)"/>
+    <circle cx="150" cy="170" r="2" fill="var(--danger, #f43f5e)" stroke="none"/>
+    <!-- forklaring -->
+    <text x="440" y="70" fill="currentColor" stroke="none" font-weight="700">Ett varmt rom</text>
+    <path d="M440 84h20" stroke="var(--danger, #f43f5e)" stroke-width="5"/><text x="468" y="89" fill="currentColor" stroke="none">dører lukket</text>
+    <path d="M440 110h20" stroke="var(--accent, #10b981)" stroke-width="6"/><text x="468" y="115" fill="currentColor" stroke="none">tepper for vinduene</text>
+    <rect x="440" y="130" width="20" height="14" rx="3" fill="var(--warning, #f59e0b)" fill-opacity="0.35"/><text x="468" y="141" fill="currentColor" stroke="none">vedovnen</text>
+    <rect x="440" y="157" width="20" height="10" rx="2"/><text x="468" y="166" fill="currentColor" stroke="none">madrass på underlag</text>
+    <circle cx="450" cy="188" r="6" stroke="var(--danger, #f43f5e)"/><text x="468" y="192" fill="currentColor" stroke="none">CO-varsler</text>
+    <text x="440" y="225" fill="currentColor" stroke="none" opacity="0.7" font-size="12">Resten av huset får</text>
+    <text x="440" y="241" fill="currentColor" stroke="none" opacity="0.7" font-size="12">bli kaldt. Tøm rør</text>
+    <text x="440" y="257" fill="currentColor" stroke="none" opacity="0.7" font-size="12">etter to døgn i frost.</text>
+  </g>
+</svg>

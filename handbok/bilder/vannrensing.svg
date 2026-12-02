@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" role="img" aria-label="Vannrensing i tre steg: grovfiltrer gjennom klut, drep smitte med koking eller klor, oppbevar i rent kar med lokk">
+  <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" font-family="inherit" font-size="14">
+    <!-- steg 1: trakt med klut -->
+    <path d="M40 70h120l-45 70v60h-30v-60z"/>
+    <path d="M55 70q45 30 90 0" stroke-dasharray="3 4"/>
+    <path d="M60 50q10 8 20 0t20 0 20 0 20 0" opacity="0.5"/>
+    <circle cx="70" cy="60" r="2" fill="currentColor"/><circle cx="110" cy="58" r="2" fill="currentColor"/><circle cx="130" cy="63" r="2" fill="currentColor"/>
+    <path d="M100 205v20" stroke="var(--accent, #10b981)"/>
+    <text x="100" y="250" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700">1. Grovfiltrer</text>
+    <text x="100" y="270" text-anchor="middle" fill="currentColor" stroke="none" opacity="0.75" font-size="12">kaffefilter, ren klut,</text>
+    <text x="100" y="286" text-anchor="middle" fill="currentColor" stroke="none" opacity="0.75" font-size="12">eller la det klarne</text>
+    <!-- pil -->
+    <path d="M185 140h40m-10-8 10 8-10 8" stroke="var(--accent, #10b981)"/>
+    <!-- steg 2: gryte over flamme + klorflaske -->
+    <rect x="250" y="95" width="100" height="70" rx="8" fill="var(--accent-bg, rgba(16,185,129,0.14))"/>
+    <path d="M245 95h110" stroke-width="4"/>
+    <path d="M270 85q5-10 0-18M300 85q5-10 0-18M330 85q5-10 0-18" opacity="0.6"/>
+    <path d="M300 200q-25-20-10-45 2 12 10 15-5-20 10-32 0 20 12 28 5-10 3-20 20 20 5 54z" fill="var(--warning-bg, rgba(245,158,11,0.14))" stroke="var(--warning, #f59e0b)"/>
+    <rect x="372" y="120" width="26" height="60" rx="4"/>
+    <rect x="378" y="108" width="14" height="12" rx="2"/>
+    <path d="M385 185v12" stroke-dasharray="2 3"/>
+    <circle cx="385" cy="202" r="2" fill="currentColor"/>
+    <text x="320" y="250" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700">2. Drep smitte</text>
+    <text x="320" y="270" text-anchor="middle" fill="currentColor" stroke="none" opacity="0.75" font-size="12">fosskok 1 min, eller</text>
+    <text x="320" y="286" text-anchor="middle" fill="currentColor" stroke="none" opacity="0.75" font-size="12">2 dråper klor per liter, vent 30 min</text>
+    <!-- pil -->
+    <path d="M420 140h40m-10-8 10 8-10 8" stroke="var(--accent, #10b981)"/>
+    <!-- steg 3: kanne med lokk -->
+    <path d="M490 90h70v110q0 10-10 10h-50q-10 0-10-10z" fill="var(--accent-bg, rgba(16,185,129,0.14))"/>
+    <rect x="505" y="76" width="40" height="14" rx="4"/>
+    <path d="M560 110h12v40h-12" />
+    <path d="M500 150h50" stroke="var(--accent, #10b981)" opacity="0.7"/>
+    <text x="525" y="250" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700">3. Rent kar</text>
+    <text x="525" y="270" text-anchor="middle" fill="currentColor" stroke="none" opacity="0.75" font-size="12">lokk på, mørkt,</text>
+    <text x="525" y="286" text-anchor="middle" fill="currentColor" stroke="none" opacity="0.75" font-size="12">merk med dato</text>
+  </g>
+</svg>

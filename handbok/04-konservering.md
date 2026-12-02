@@ -43,6 +43,8 @@ Salt trekker ut vann og hindrer bakterier.
 
 Melkesyrebakterier gjør grønnsaker holdbare og mer næringsrike. Trengs: salt, grønnsaker, et glass og noe som holder maten under laken.
 
+![Fermenteringsglass: kålen under væsken, vekt oppå, lokket løst](bilder/surkaal.svg)
+
 - **Surkål:** strimlet kål med 2 % salt av vekten (20 g per kilo). Kna til det blir saft, pakk hardt i glass, kålen skal være under væsken. Stå i romtemperatur 1–3 uker med løst lokk, deretter kjølig. Holder i månedsvis.
 - Samme metode virker for gulrot, kålrot, rødbet og agurk. Hvite, flate belegg på toppen er gjær og skrapes bort. Loddent mugg eller vond lukt: kast.
 

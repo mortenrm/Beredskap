@@ -18,6 +18,8 @@ En liten nettapp (PWA) for å holde oversikt over beredskapslageret: varer, bild
 
 Kapitlene ligger i `handbok/` som vanlig Markdown: overskrifter, lister, tabeller, sitater og avkrysningsbokser. Legg til et kapittel ved å lage en ny `.md`-fil, føre den opp i `handbok/index.json` og legge stien til i `ASSETS` i `sw.js`. Utskriftsknappen i appen lager én samlet papirutgave med forside og innholdsfortegnelse.
 
+Bilder legges i `handbok/bilder/` og settes inn med `![bildetekst](bilder/fil.svg)` på egen linje. SVG-er limes inn i sida, så de følger fargene på skjerm og blir svarte på papir. Foto (`.jpg`, `.png`, `.webp`) vises som vanlige bilder og kan trykkes på for fullskjerm. Hold foto under ca. 100 KB hver, de lastes ned til telefonen. Husk å føre nye bilder opp i `ASSETS` i `sw.js`.
+
 Innholdet er utkast skrevet som støtte. Alt om sopp, ville planter, vannrensing og medisiner bør leses gjennom mot kildene som står nederst i hvert kapittel.
 
 ## Oppdatere

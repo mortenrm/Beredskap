@@ -4,6 +4,8 @@ I Innlandet er en strømstans om vinteren først og fremst et varmeproblem. Ved 
 
 ## Ett varmt rom
 
+![Ett varmt rom: dører lukket, tepper for vinduene, alle i samme rom, CO-varsler](bilder/varmt-rom.svg)
+
 - Samle husholdet i rommet med vedovnen. Steng dørene til resten av huset, heng tepper for vinduer og døråpninger.
 - Alle sover i samme rom. Soveposer og dyner, ullundertøy, lue inne.
 - Ikke varm opp mer enn nødvendig. 15 °C er nok når du er kledd.

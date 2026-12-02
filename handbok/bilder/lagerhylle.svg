@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" role="img" aria-label="Lagerhylle sett fra siden: tre hyller med bokser der nye varer settes inn bakerst og gamle tas ut fremst, tørrvarer i tette bokser, og nederste hylle løftet opp fra gulvet">
+  <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" font-family="inherit" font-size="13">
+    <!-- reol -->
+    <path d="M60 40v230M340 40v230M60 40h280"/>
+    <path d="M60 110h280M60 180h280M60 250h280" stroke-width="3"/>
+    <!-- gulv -->
+    <path d="M30 270h540" stroke-width="3"/>
+    <path d="M60 250v20M340 250v20M70 262h260" opacity="0.5"/>
+    <!-- øverste hylle: hermetikk, gammelt fremst -->
+    <g>
+      <rect x="80" y="70" width="34" height="40" rx="3" fill="var(--warning-bg, rgba(245,158,11,0.14))" stroke="var(--warning, #f59e0b)"/>
+      <rect x="120" y="70" width="34" height="40" rx="3"/>
+      <rect x="160" y="70" width="34" height="40" rx="3"/>
+      <rect x="200" y="70" width="34" height="40" rx="3"/>
+      <rect x="240" y="70" width="34" height="40" rx="3"/>
+      <rect x="280" y="70" width="34" height="40" rx="3" fill="var(--accent-bg, rgba(16,185,129,0.14))" stroke="var(--accent, #10b981)"/>
+      <text x="97" y="95" text-anchor="middle" fill="currentColor" stroke="none" font-size="11">2026</text>
+      <text x="297" y="95" text-anchor="middle" fill="currentColor" stroke="none" font-size="11">2029</text>
+    </g>
+    <!-- midterste: tette bokser -->
+    <g>
+      <rect x="80" y="130" width="70" height="50" rx="4"/>
+      <rect x="76" y="124" width="78" height="10" rx="3"/>
+      <rect x="165" y="130" width="70" height="50" rx="4"/>
+      <rect x="161" y="124" width="78" height="10" rx="3"/>
+      <rect x="250" y="130" width="70" height="50" rx="4"/>
+      <rect x="246" y="124" width="78" height="10" rx="3"/>
+      <text x="115" y="160" text-anchor="middle" fill="currentColor" stroke="none" font-size="11">mel</text>
+      <text x="200" y="160" text-anchor="middle" fill="currentColor" stroke="none" font-size="11">ris</text>
+      <text x="285" y="160" text-anchor="middle" fill="currentColor" stroke="none" font-size="11">havre</text>
+    </g>
+    <!-- nederste: vann -->
+    <g>
+      <path d="M85 205h50v45h-50zM95 205v-8h30v8" fill="var(--accent-bg, rgba(16,185,129,0.14))"/>
+      <path d="M150 205h50v45h-50zM160 205v-8h30v8" fill="var(--accent-bg, rgba(16,185,129,0.14))"/>
+      <path d="M215 205h50v45h-50zM225 205v-8h30v8" fill="var(--accent-bg, rgba(16,185,129,0.14))"/>
+      <text x="250" y="232" fill="currentColor" stroke="none" font-size="11" text-anchor="start" dx="25">vann</text>
+    </g>
+    <!-- piler: inn bakerst, ut fremst -->
+    <path d="M330 55h40m-10-7 10 7-10 7" stroke="var(--accent, #10b981)"/>
+    <path d="M70 55H30m10-7-10 7 10 7" stroke="var(--warning, #f59e0b)"/>
+    <!-- forklaring -->
+    <text x="380" y="80" fill="currentColor" stroke="none" font-weight="700">Nytt inn bakerst</text>
+    <text x="380" y="98" fill="currentColor" stroke="none" opacity="0.75" font-size="12">lengst holdbarhet innerst</text>
+    <text x="380" y="130" fill="currentColor" stroke="none" font-weight="700">Gammelt ut fremst</text>
+    <text x="380" y="148" fill="currentColor" stroke="none" opacity="0.75" font-size="12">det som går ut først, brukes først</text>
+    <text x="380" y="180" fill="currentColor" stroke="none" font-weight="700">Tørt i tette bokser</text>
+    <text x="380" y="198" fill="currentColor" stroke="none" opacity="0.75" font-size="12">mus og møll kommer ikke inn</text>
+    <text x="380" y="230" fill="currentColor" stroke="none" font-weight="700">Opp fra gulvet</text>
+    <text x="380" y="248" fill="currentColor" stroke="none" opacity="0.75" font-size="12">luft under, tåler en lekkasje</text>
+  </g>
+</svg>

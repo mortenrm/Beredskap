@@ -24,6 +24,8 @@ Spar på vannet: tørrmat som ikke krever koking, våtservietter til kroppsvask,
 
 Alt vann fra naturen skal behandles. Også klart fjellvann: bever, sau og hjortevilt oppstrøms gir Giardia og bakterier. Rekkefølgen er alltid **1) grovfiltrer, 2) drep smitte**.
 
+![Vannrensing i tre steg: grovfiltrer, drep smitte med koking eller klor, oppbevar i rent kar](bilder/vannrensing.svg)
+
 1. **Grovfiltrer** grumsete vann gjennom et kaffefilter eller en ren klut, eller la det stå til det klarner og hell av toppen.
 2. **Kok.** Fosskok, altså kraftig kok med store bobler, i minst ett minutt. Det tar livet av bakterier, virus og parasitter. Avkjøl i ren kjele med lokk.
 3. **Klor** når du ikke kan koke. Bruk ufarget, uparfymert husholdningsklor (4–5 %). Vanlig dosering er omtrent 2 dråper per liter klart vann, bland og vent 30 minutter. Vannet skal lukte svakt av klor. Grumsete vann: dobbel dose og en times venting. Sjekk doseringen mot Folkehelseinstituttets råd og flasken du har.

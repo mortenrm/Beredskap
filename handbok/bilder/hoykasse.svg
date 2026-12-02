@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" role="img" aria-label="Høykasse i snitt: en gryte med lokk ligger i en kasse, pakket inn i dyne og tepper på alle sider">
+  <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" font-family="inherit" font-size="14">
+    <!-- kasse -->
+    <rect x="80" y="70" width="300" height="190" rx="8"/>
+    <!-- isolasjon -->
+    <path d="M95 85h270v160H95z" stroke-dasharray="4 5" opacity="0.6"/>
+    <path d="M110 100q20-12 40 0t40 0 40 0 40 0 40 0 40 0" opacity="0.5"/>
+    <path d="M110 230q20 12 40 0t40 0 40 0 40 0 40 0 40 0" opacity="0.5"/>
+    <path d="M118 115q-12 20 0 40t0 40 0 40" opacity="0.5"/>
+    <path d="M342 115q12 20 0 40t0 40 0 40" opacity="0.5"/>
+    <!-- gryte -->
+    <rect x="165" y="140" width="130" height="90" rx="10" fill="var(--accent-bg, rgba(16,185,129,0.14))"/>
+    <path d="M160 140h140" stroke-width="4"/>
+    <rect x="215" y="128" width="30" height="12" rx="4"/>
+    <path d="M150 165h15M295 165h15" stroke-width="4"/>
+    <!-- damp -->
+    <path d="M200 125q6-10 0-20t0-20M230 125q6-10 0-20t0-20M260 125q6-10 0-20t0-20" opacity="0.5" stroke="var(--accent, #10b981)"/>
+    <!-- tekst -->
+    <text x="430" y="95" fill="currentColor" stroke="none" font-weight="700">1. Kok opp 5–10 min</text>
+    <text x="430" y="135" fill="currentColor" stroke="none" font-weight="700">2. Pakk gryta inn</text>
+    <text x="430" y="155" fill="currentColor" stroke="none" opacity="0.75">dyne, sovepose, ull,</text>
+    <text x="430" y="173" fill="currentColor" stroke="none" opacity="0.75">aviser eller høy</text>
+    <text x="430" y="213" fill="currentColor" stroke="none" font-weight="700">3. Vent 1–3 timer</text>
+    <text x="430" y="233" fill="currentColor" stroke="none" opacity="0.75">ris, grøt, erter, gryter</text>
+    <text x="430" y="251" fill="currentColor" stroke="none" opacity="0.75">koker seg ferdige</text>
+    <text x="80" y="285" fill="currentColor" stroke="none" opacity="0.6" font-size="12">Gryta skal være full og godt varm. Ikke åpne underveis.</text>
+  </g>
+</svg>

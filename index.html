@@ -1056,6 +1056,12 @@
         .hb-article a { color: var(--accent-hover); }
         .hb-article code { background: var(--bg-input); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
         .hb-article mark { background: rgba(245, 158, 11, 0.35); color: inherit; border-radius: 3px; padding: 0 1px; }
+        .hb-fig { margin: 14px 0 18px; }
+        .hb-fig svg, .hb-fig img { display: block; width: 100%; height: auto; max-height: 420px; object-fit: contain; border-radius: var(--radius-md); }
+        .hb-fig svg { color: var(--text-primary); }
+        .hb-fig img { background: #fff; }
+        .hb-fig figcaption { font-size: 0.8rem; color: var(--text-secondary); margin-top: 6px; text-align: center; }
+        .hb-fig img[data-lightbox-src] { cursor: zoom-in; }
         .hb-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 26px; }
         .hb-nav .btn { flex: 1; }
         #print-root { display: none; }
@@ -1073,6 +1079,10 @@
             #print-root blockquote { border-left: 3px solid #000; padding: 4pt 10pt; margin: 0 0 10pt; background: none; }
             #print-root a { color: #000; text-decoration: none; }
             #print-root mark { background: none; }
+            #print-root .hb-fig { page-break-inside: avoid; margin: 8pt 0 12pt; }
+            #print-root .hb-fig svg { color: #000; max-height: 70mm; }
+            #print-root .hb-fig img { max-height: 90mm; }
+            #print-root .hb-fig figcaption { font-size: 9pt; color: #333; }
         }
     </style>
 </head>
@@ -2695,7 +2705,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 const swCode = `// Service worker for beredskapslageret.
 // Nett først, cache som reserve: en ny index.html vises med en gang den er lastet opp,
 // og appen virker fortsatt uten nett med sist kjente versjon.
-const CACHE_NAME = 'beredskapslager-v3';
+const CACHE_NAME = 'beredskapslager-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -2713,7 +2723,14 @@ const ASSETS = [
   './handbok/08-fisk-og-jakt.md',
   './handbok/09-varme-lys-helse.md',
   './handbok/10-sjekklister.md',
-  './handbok/index.json'
+  './handbok/11-oppskrifter.md',
+  './handbok/12-knep-og-triks.md',
+  './handbok/index.json',
+  './handbok/bilder/hoykasse.svg',
+  './handbok/bilder/lagerhylle.svg',
+  './handbok/bilder/surkaal.svg',
+  './handbok/bilder/vannrensing.svg',
+  './handbok/bilder/varmt-rom.svg'
 ];
 
 self.addEventListener('install', (e) => {
@@ -2837,6 +2854,19 @@ self.addEventListener('fetch', (e) => {
                     out.push(`<h${lvl}>${mdInline(m[2])}</h${lvl}>`);
                     continue;
                 }
+                if ((m = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/.exec(line))) {
+                    flushAll();
+                    const src = m[2];
+                    const alt = escapeHtml(m[1]);
+                    const safe = /^(bilder\/|\.\/bilder\/)[\w.\-æøåÆØÅ]+\.(svg|png|jpe?g|webp)$/i.test(src);
+                    if (!safe) continue;
+                    const url = `./handbok/${src.replace(/^\.\//, '')}`;
+                    const inner = /\.svg$/i.test(src)
+                        ? `<div class="hb-svg-slot" data-svg-src="${escapeHtml(url)}" aria-label="${alt}"></div>`
+                        : `<img src="${escapeHtml(url)}" alt="${alt}" loading="lazy" data-lightbox-src="${escapeHtml(url)}">`;
+                    out.push(`<figure class="hb-fig">${inner}${alt ? `<figcaption>${alt}</figcaption>` : ''}</figure>`);
+                    continue;
+                }
                 if (/^\s*\|/.test(line)) {
                     flushPara(); flushList(); flushQuote();
                     table.push(line);
@@ -2875,6 +2905,30 @@ self.addEventListener('fetch', (e) => {
             }
             flushAll();
             return out.join('\n');
+        }
+
+        const hbSvgCache = {};
+        async function hbHydrateFigures(container) {
+            const slots = [...container.querySelectorAll('.hb-svg-slot[data-svg-src]')];
+            await Promise.all(slots.map(async (slot) => {
+                const src = slot.dataset.svgSrc;
+                try {
+                    if (!hbSvgCache[src]) {
+                        const res = await fetch(src);
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        hbSvgCache[src] = await res.text();
+                    }
+                    const doc = new DOMParser().parseFromString(hbSvgCache[src], 'image/svg+xml');
+                    const svg = doc.documentElement;
+                    if (!svg || svg.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) throw new Error('ugyldig SVG');
+                    svg.querySelectorAll('script, foreignObject').forEach((n) => n.remove());
+                    svg.removeAttribute('width');
+                    svg.removeAttribute('height');
+                    slot.replaceWith(document.importNode(svg, true));
+                } catch (err) {
+                    slot.innerHTML = `<p class="helper-text">Illustrasjonen kunne ikke vises (${escapeHtml(err.message)}).</p>`;
+                }
+            }));
         }
 
         function hbHighlight(html, q) {
@@ -2924,6 +2978,7 @@ self.addEventListener('fetch', (e) => {
                 const next = i < idx.length - 1 ? `<button type="button" class="btn btn-secondary" data-hb-chapter="${i + 1}">${escapeHtml(idx[i + 1].title)} &rarr;</button>` : '<span></span>';
                 hbBody.innerHTML = `<article class="hb-article">${hbHighlight(renderMarkdown(md), highlight)}</article><div class="hb-nav">${prev}${next}</div>`;
                 hbBody.scrollTop = 0;
+                hbHydrateFigures(hbBody);
                 const firstMark = hbBody.querySelector('mark');
                 if (firstMark) firstMark.scrollIntoView({ block: 'center' });
             } catch (err) {
@@ -2980,6 +3035,7 @@ self.addEventListener('fetch', (e) => {
                     <div class="print-cover"><h1>Beredskapshåndbok</h1><p>Tips, oppskrifter og sjekklister for hushold i Innlandet</p><p>Utskrift ${escapeHtml(dato)}. Les kapittel 0 først.</p></div>
                     <div class="print-toc"><h1>Innhold</h1><ol start="0">${idx.map((c) => `<li>${escapeHtml(c.title)}: ${escapeHtml(c.sub || '')}</li>`).join('')}</ol></div>
                     ${texts.map((t) => `<article class="hb-article">${renderMarkdown(t)}</article>`).join('')}`;
+                await hbHydrateFigures(root);
                 window.print();
             } catch (err) {
                 showToast(`Kunne ikke lage utskrift: ${err.message}`, 'error');
@@ -3009,13 +3065,17 @@ self.addEventListener('fetch', (e) => {
                 hbSearchTimer = setTimeout(() => hbRunSearch(hbSearch.value), 220);
             };
             hbBody.onclick = (e) => {
+                const img = e.target.closest('img[data-lightbox-src]');
+                if (img) { openLightbox(img.dataset.lightboxSrc); return; }
                 const btn = e.target.closest('[data-hb-chapter]');
                 if (!btn) return;
                 hbShowChapter(Number(btn.dataset.hbChapter), btn.dataset.hbQ || '');
             };
             // Les inn kapitlene i bakgrunnen, så søk og offline virker fra første besøk
             setTimeout(() => {
-                hbLoadIndex().then((idx) => idx.forEach((c) => hbLoadChapter(c.file).catch(() => {}))).catch(() => {});
+                hbLoadIndex().then((idx) => idx.forEach((c) => hbLoadChapter(c.file).then((md) => {
+                    for (const mm of md.matchAll(/!\[[^\]]*\]\((bilder\/[^)\s]+)\)/g)) fetch(`./handbok/${mm[1]}`).catch(() => {});
+                }).catch(() => {}))).catch(() => {});
             }, 2500);
         }
 

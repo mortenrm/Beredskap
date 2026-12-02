@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Beredskapslager</title>
 
+    <!-- Direkte lenke til ekte manifest.json (ingen blob:-URL) -->
+    <link rel="manifest" href="./manifest.json">
+
     <!-- PWA & Mobil fullskjerm meta-tagger -->
     <meta name="theme-color" content="#0b1120">
     <meta name="mobile-web-app-capable" content="yes">
@@ -1394,11 +1397,26 @@
                 <!-- FANE 3: INSTALLER SOM APP (PWA) -->
                 <div id="tab-pwa" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
                     <div class="box-card">
-                        <div style="font-size:0.88rem; font-weight:700; color:var(--accent);">Installer på hjemskjermen (Android / iPhone)</div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <span style="font-size:0.84rem; font-weight:700;">Offline-motor (Service Worker)</span>
+                            <span id="sw-status-badge" class="badge badge-none">Sjekker...</span>
+                        </div>
+                        <p id="sw-status-text" class="helper-text">
+                            Kontrollerer om appen er klar for offline-bruk og installering.
+                        </p>
+                    </div>
+
+                    <button type="button" id="btn-pwa-install" class="btn btn-primary hidden" style="width:100%;">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>Installer app på denne enheten</span>
+                    </button>
+
+                    <div class="box-card">
+                        <div style="font-size:0.88rem; font-weight:700; color:var(--accent);">Installer på hjemskjermen (Android / PC)</div>
                         <p class="helper-text">
-                            1. Last opp denne filen (gi den navn <strong>index.html</strong>) sammen med filene under til gratis hosting som <strong>Netlify Drop</strong> eller <strong>GitHub Pages</strong>.<br>
-                            2. Åpne lenken i Chrome på telefonen, trykk på menyen (⋮) og velg <strong>«Installer app»</strong> eller <strong>«Legg til på startskjermen»</strong>.<br>
-                            3. Appen åpner da i ekte fullskjerm med eget ikon og virker 100 % offline!
+                            1. Last opp denne filen (som <strong>index.html</strong>) sammen med <strong>manifest.json</strong> og <strong>sw.js</strong> i samme mappe på GitHub Pages.<br>
+                            2. Åpne lenken i Chrome, trykk på knappen over (eller menyen ⋮ → <strong>Installer app</strong>).<br>
+                            3. Appen åpner i ekte fullskjerm med eget ikon og virker 100 % offline!
                         </p>
                     </div>
 
@@ -1483,6 +1501,7 @@
         let currentImageDataUrl = null;
         let generatedIcon192 = '';
         let generatedIcon512 = '';
+        let deferredInstallPrompt = null;
 
         // --- DOM-ELEMENTER ---
         const elItemsList = document.getElementById('items-list');
@@ -1587,7 +1606,8 @@
                 short_name: "Beredskap",
                 description: "100 % lokal og offline-kompatibel oversikt over beredskapslager, bilder og utløpsdatoer.",
                 lang: "nb",
-                start_url: "./index.html",
+                start_url: "./",
+                scope: "./",
                 display: "standalone",
                 background_color: "#090e1a",
                 theme_color: "#0b1120",
@@ -1599,8 +1619,18 @@
             };
         }
 
+        function updateSwStatus(label, badgeClass, desc) {
+            const badge = document.getElementById('sw-status-badge');
+            const text = document.getElementById('sw-status-text');
+            if (badge) {
+                badge.textContent = label;
+                badge.className = `badge ${badgeClass}`;
+            }
+            if (text) text.textContent = desc;
+        }
+
         /**
-         * Injiserer app-ikon, apple-touch-icon og dynamisk Web App Manifest ved oppstart.
+         * Setter opp app-ikon, fanger opp installasjons-prompt og registrerer ./sw.js direkte (uten blob).
          */
         function initPWA() {
             try {
@@ -1617,859 +1647,57 @@
                 appleLink.rel = 'apple-touch-icon';
                 appleLink.href = generatedIcon192;
                 document.head.appendChild(appleLink);
-
-                const manifestBlob = new Blob([JSON.stringify(buildManifestObject())], { type: 'application/manifest+json' });
-                const manifestLink = document.createElement('link');
-                manifestLink.rel = 'manifest';
-                manifestLink.href = URL.createObjectURL(manifestBlob);
-                document.head.appendChild(manifestLink);
-
-                // Registrer sw.js automatisk hvis brukeren har lastet den opp til HTTPS/localhost
-                if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-                    navigator.serviceWorker.register('./sw.js').catch(() => {});
-                }
             } catch (e) {
-                // Ignorer dersom nettlesermiljøet begrenser blob-manifest
-            }
-        }
-
-        // ============================================================================
-        // 2. INDEXEDDB LOKAL DATABASE
-        // ============================================================================
-
-        function openDB() {
-            return new Promise((resolve, reject) => {
-                const req = indexedDB.open(DB_NAME, DB_VERSION);
-                req.onupgradeneeded = (e) => {
-                    const database = e.target.result;
-                    if (!database.objectStoreNames.contains(STORE_NAME)) {
-                        database.createObjectStore(STORE_NAME, { keyPath: 'id' });
-                    }
-                };
-                req.onsuccess = (e) => { db = e.target.result; resolve(db); };
-                req.onerror = (e) => reject(e.target.error);
-            });
-        }
-
-        function dbGetAll() {
-            return new Promise((resolve, reject) => {
-                const tx = db.transaction(STORE_NAME, 'readonly');
-                const req = tx.objectStore(STORE_NAME).getAll();
-                req.onsuccess = () => resolve(req.result || []);
-                req.onerror = () => reject(req.error);
-            });
-        }
-
-        function dbPut(item) {
-            return new Promise((resolve, reject) => {
-                const tx = db.transaction(STORE_NAME, 'readwrite');
-                const req = tx.objectStore(STORE_NAME).put(item);
-                req.onsuccess = () => resolve();
-                req.onerror = () => reject(req.error);
-            });
-        }
-
-        function dbDelete(id) {
-            return new Promise((resolve, reject) => {
-                const tx = db.transaction(STORE_NAME, 'readwrite');
-                const req = tx.objectStore(STORE_NAME).delete(id);
-                req.onsuccess = () => resolve();
-                req.onerror = () => reject(req.error);
-            });
-        }
-
-        function dbClear() {
-            return new Promise((resolve, reject) => {
-                const tx = db.transaction(STORE_NAME, 'readwrite');
-                const req = tx.objectStore(STORE_NAME).clear();
-                req.onsuccess = () => resolve();
-                req.onerror = () => reject(req.error);
-            });
-        }
-
-        function dbBulkPut(items, replaceAll = false) {
-            return new Promise((resolve, reject) => {
-                const tx = db.transaction(STORE_NAME, 'readwrite');
-                const store = tx.objectStore(STORE_NAME);
-                if (replaceAll) store.clear();
-                items.forEach(it => store.put(it));
-                tx.oncomplete = () => resolve();
-                tx.onerror = () => reject(tx.error);
-            });
-        }
-
-        // ============================================================================
-        // 3. BILDEKOMPRIMERING (HTML5 CANVAS)
-        // ============================================================================
-
-        function compressImage(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onerror = () => reject(new Error('Kunne ikke lese bilde.'));
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onerror = () => reject(new Error('Ugyldig bildefil.'));
-                    img.onload = () => {
-                        let w = img.width;
-                        let h = img.height;
-                        if (w > MAX_IMG_DIM || h > MAX_IMG_DIM) {
-                            if (w > h) {
-                                h = Math.round((h * MAX_IMG_DIM) / w);
-                                w = MAX_IMG_DIM;
-                            } else {
-                                w = Math.round((w * MAX_IMG_DIM) / h);
-                                h = MAX_IMG_DIM;
-                            }
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                        resolve(canvas.toDataURL('image/jpeg', IMG_QUALITY));
-                    };
-                    img.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            });
-        }
-
-        // ============================================================================
-        // 4. GEMINI AI-BILDEGJENKJENNING (EGEN API-NØKKEL I LOCALSTORAGE)
-        // ============================================================================
-
-        function getSavedApiKey() {
-            return (localStorage.getItem(LS_API_KEY) || '').trim();
-        }
-
-        function getSavedModel() {
-            return localStorage.getItem(LS_AI_MODEL) || 'gemini-2.5-flash';
-        }
-
-        async function callGeminiWithBackoff(url, payload) {
-            let delay = 1000;
-            for (let attempt = 0; attempt <= 3; attempt++) {
-                const res = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                if (res.ok) return await res.json();
-                if (attempt < 3 && (res.status === 429 || res.status >= 500)) {
-                    await new Promise(r => setTimeout(r, delay));
-                    delay *= 2;
-                    continue;
-                }
-                const errText = await res.text().catch(() => '');
-                throw new Error(`HTTP ${res.status}${errText ? ': ' + errText.slice(0, 120) : ''}`);
-            }
-        }
-
-        async function analyzeImageWithAI(dataUrl) {
-            if (!navigator.onLine) {
-                showToast('Du er offline. Fyll ut detaljene manuelt – alt lagres lokalt!', 'info');
-                return null;
+                // Ignorer dersom canvas-ikon feiler
             }
 
-            const userKey = getSavedApiKey();
-            const activeKey = userKey || RUNTIME_FALLBACK_KEY;
-            const model = getSavedModel();
-
-            const base64Data = dataUrl.split(',')[1];
-            const prompt = `Analyser dette bildet av en vare til et norsk beredskapslager.
-Svar KUN med gyldig JSON med nøyaktig disse feltene:
-- navn: Kort og tydelig produktnavn på norsk (f.eks. "Hermetiske kikerter", "5L Vanndunk").
-- kategori: Velg nøyaktig én av: "Vann", "Hermetikk", "Tørrvarer", "Frysetørket", "Medisin & Førstehjelp", "Energi & Lys", "Hygiene", "Utstyr", "Annet".
-- antall: Heltall (minimum 1) for antall synlige enheter.
-- enhet: Velg nøyaktig én av: "stk", "liter", "kg", "pakker", "bokser", "poser".
-- utlopsdato: Hvis en "Best før" / utløpsdato er synlig, returner i formatet YYYY-MM-DD (hvis kun måned og år vises, bruk 01 som dag). Hvis ikke synlig, returner tom streng "".
-- notat: Kort nyttig info (f.eks. smak, vekt, volum), eller tom streng "".`;
-
-            const payload = {
-                contents: [{
-                    role: 'user',
-                    parts: [
-                        { text: prompt },
-                        { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
-                    ]
-                }],
-                generationConfig: {
-                    responseMimeType: 'application/json',
-                    responseSchema: {
-                        type: 'OBJECT',
-                        properties: {
-                            navn: { type: 'STRING' },
-                            kategori: { type: 'STRING' },
-                            antall: { type: 'INTEGER' },
-                            enhet: { type: 'STRING' },
-                            utlopsdato: { type: 'STRING' },
-                            notat: { type: 'STRING' }
-                        },
-                        required: ['navn', 'kategori', 'antall', 'enhet', 'utlopsdato', 'notat']
-                    }
-                }
-            };
-
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(activeKey)}`;
-            try {
-                const json = await callGeminiWithBackoff(url, payload);
-                const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!text) throw new Error('Tomt svar fra AI.');
-                return JSON.parse(text);
-            } catch (err) {
-                if (!userKey) {
-                    showToast('Legg inn din gratis Gemini API-nøkkel for AI-skanning.', 'info', {
-                        label: 'Åpne Innstillinger',
-                        onClick: () => { closeItemModal(); openSettingsModal('ai'); }
-                    });
-                    return null;
-                }
-                throw err;
-            }
-        }
-
-        // ============================================================================
-        // 5. DATOSTATUS & HJELPEFUNKSJONER
-        // ============================================================================
-
-        function getExpiryInfo(item) {
-            if (item.noExpiry || !item.expiryDate) {
-                return { status: 'none', daysLeft: null, label: 'Ingen utløpsdato' };
-            }
-            const parts = item.expiryDate.split('-');
-            if (parts.length !== 3) return { status: 'none', daysLeft: null, label: 'Ingen utløpsdato' };
-
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const exp = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-            exp.setHours(0, 0, 0, 0);
-
-            const daysLeft = Math.ceil((exp.getTime() - today.getTime()) / 86400000);
-            if (daysLeft < 0) {
-                return { status: 'expired', daysLeft, label: `Utløpt for ${Math.abs(daysLeft)} d siden` };
-            }
-            if (daysLeft === 0) {
-                return { status: 'expired', daysLeft: 0, label: 'Utløper i dag' };
-            }
-            if (daysLeft <= SOON_DAYS) {
-                return { status: 'soon', daysLeft, label: `Utløper om ${daysLeft} d` };
-            }
-            const dateFmt = exp.toLocaleDateString('nb-NO', { day: '2-digit', month: 'short', year: 'numeric' });
-            return { status: 'ok', daysLeft, label: `Best før ${dateFmt}` };
-        }
-
-        function formatBytes(bytes) {
-            if (bytes < 1024) return `${bytes} B`;
-            const kb = bytes / 1024;
-            if (kb < 1024) return `${kb.toFixed(1)} KB`;
-            return `${(kb / 1024).toFixed(2)} MB`;
-        }
-
-        function calcStorageBytes(items) {
-            try {
-                return new Blob([JSON.stringify(items)]).size;
-            } catch {
-                return 0;
-            }
-        }
-
-        function esc(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        function showToast(message, type = 'success', action = null) {
-            const wrap = document.getElementById('toast-container');
-            const div = document.createElement('div');
-            div.className = `toast toast-${type}`;
-            div.innerHTML = `<span>${esc(message)}</span>`;
-            if (action) {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'toast-action';
-                btn.textContent = action.label;
-                btn.onclick = () => { div.remove(); action.onClick(); };
-                div.appendChild(btn);
-            }
-            wrap.appendChild(div);
-            setTimeout(() => {
-                div.style.opacity = '0';
-                div.style.transition = 'opacity 0.25s';
-                setTimeout(() => div.remove(), 250);
-            }, action ? 5000 : 3200);
-        }
-
-        function showConfirm(title, desc, buttons) {
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-desc').textContent = desc;
-            const actions = document.getElementById('confirm-actions');
-            actions.innerHTML = '';
-            buttons.forEach(b => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = `btn ${b.cls || 'btn-secondary'}`;
-                btn.style.flex = b.flex ? '1' : '0 1 auto';
-                btn.textContent = b.label;
-                btn.onclick = () => {
-                    confirmModal.classList.add('hidden');
-                    if (b.onClick) b.onClick();
-                };
-                actions.appendChild(btn);
-            });
-            confirmModal.classList.remove('hidden');
-        }
-
-        function downloadBlob(blob, filename) {
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            URL.revokeObjectURL(url);
-        }
-
-        // ============================================================================
-        // 6. RENDERING AV OVERSIKT & VARELISTE
-        // ============================================================================
-
-        async function refreshAll() {
-            allItems = await dbGetAll();
-            updateStats();
-            renderList();
-        }
-
-        function updateStats() {
-            let units = 0, expired = 0, soon = 0;
-            allItems.forEach(it => {
-                units += Number(it.quantity) || 0;
-                const s = getExpiryInfo(it).status;
-                if (s === 'expired') expired++;
-                else if (s === 'soon') soon++;
-            });
-
-            const bytes = calcStorageBytes(allItems);
-            const sizeStr = formatBytes(bytes);
-
-            elStatTotal.textContent = allItems.length;
-            elStatUnits.textContent = `${units} ${units === 1 ? 'enhet' : 'enheter'}`;
-            elStatExpired.textContent = expired;
-            elStatSoon.textContent = soon;
-            elStatStorage.textContent = sizeStr;
-
-            elHeaderStorage.textContent = `${allItems.length} ${allItems.length === 1 ? 'vare' : 'varer'} • ${sizeStr}`;
-            document.getElementById('settings-item-count').textContent = allItems.length;
-            document.getElementById('settings-storage-size').textContent = sizeStr;
-        }
-
-        function renderList() {
-            let list = allItems.filter(it => {
-                const { status } = getExpiryInfo(it);
-                if (filterStatus !== 'all' && status !== filterStatus) return false;
-                if (filterCategory !== 'all' && it.category !== filterCategory) return false;
-                if (searchQuery.trim()) {
-                    const q = searchQuery.toLowerCase();
-                    const hay = `${it.name} ${it.category} ${it.location} ${it.notes}`.toLowerCase();
-                    if (!hay.includes(q)) return false;
-                }
-                return true;
-            });
-
-            list.sort((a, b) => {
-                if (sortMode === 'expiry') {
-                    const aHas = !a.noExpiry && a.expiryDate;
-                    const bHas = !b.noExpiry && b.expiryDate;
-                    if (aHas && !bHas) return -1;
-                    if (!aHas && bHas) return 1;
-                    if (aHas && bHas) return a.expiryDate.localeCompare(b.expiryDate);
-                    return (a.name || '').localeCompare(b.name || '', 'nb');
-                }
-                if (sortMode === 'name') {
-                    return (a.name || '').localeCompare(b.name || '', 'nb');
-                }
-                return (b.createdAt || 0) - (a.createdAt || 0);
-            });
-
-            if (list.length === 0) {
-                const isEmpty = allItems.length === 0;
-                elItemsList.innerHTML = `
-                    <div class="empty-state">
-                        <div class="empty-icon">
-                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                        </div>
-                        <h3 style="margin:0 0 6px; font-size:0.98rem;">${isEmpty ? 'Beredskapslageret er tomt' : 'Ingen varer matcher filteret'}</h3>
-                        <p class="helper-text">${isEmpty ? 'Trykk på «+ Legg til vare» for å ta bilde av mat, vann eller utstyr.' : 'Prøv å endre søk, kategori eller statusfilter.'}</p>
-                    </div>
-                `;
-                return;
-            }
-
-            const frag = document.createDocumentFragment();
-            list.forEach(item => {
-                const { status, label } = getExpiryInfo(item);
-                const card = document.createElement('article');
-                card.className = `item-card status-${status}`;
-
-                const thumbHtml = item.imageDataUrl
-                    ? `<button type="button" class="item-thumb" data-action="view" data-id="${item.id}" aria-label="Vis stort bilde"><img src="${item.imageDataUrl}" alt="${esc(item.name)}"></button>`
-                    : `<div class="item-thumb" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>`;
-
-                card.innerHTML = `
-                    ${thumbHtml}
-                    <div class="item-body">
-                        <div class="item-top">
-                            <h3 class="item-name">${esc(item.name)}</h3>
-                            <button type="button" class="btn-edit-small" data-action="edit" data-id="${item.id}" aria-label="Rediger vare">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                            </button>
-                        </div>
-
-                        <div class="badges-row">
-                            <span class="badge badge-cat">${esc(item.category || 'Annet')}</span>
-                            <span class="badge badge-${status}">${esc(label)}</span>
-                        </div>
-
-                        ${item.location ? `
-                            <div class="item-meta">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                                <span>${esc(item.location)}</span>
-                            </div>
-                        ` : ''}
-
-                        ${item.notes ? `<p class="item-notes">${esc(item.notes)}</p>` : ''}
-
-                        <div class="item-footer">
-                            <span class="unit-label">Enhet: ${esc(item.unit || 'stk')}</span>
-                            <div class="qty-control">
-                                <button type="button" class="qty-btn" data-action="dec" data-id="${item.id}" aria-label="Reduser antall">−</button>
-                                <span class="qty-val">${item.quantity}</span>
-                                <button type="button" class="qty-btn plus" data-action="inc" data-id="${item.id}" aria-label="Øk antall">+</button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-                frag.appendChild(card);
-            });
-
-            elItemsList.innerHTML = '';
-            elItemsList.appendChild(frag);
-        }
-
-        // ============================================================================
-        // 7. MODAL-LOGIKK
-        // ============================================================================
-
-        function openItemModal(item = null) {
-            itemForm.reset();
-            currentImageDataUrl = null;
-            imgPreviewBox.classList.add('hidden');
-            imgSizeBadge.classList.add('hidden');
-            btnAnalyzeAi.classList.add('hidden');
-
-            if (item) {
-                document.getElementById('item-modal-title').textContent = 'Rediger vare';
-                inputId.value = item.id;
-                inputName.value = item.name || '';
-                inputCategory.value = item.category || 'Hermetikk';
-                inputQty.value = item.quantity ?? 1;
-                inputUnit.value = item.unit || 'stk';
-                inputNoExpiry.checked = Boolean(item.noExpiry);
-                inputExpiry.value = item.expiryDate || '';
-                inputExpiry.disabled = Boolean(item.noExpiry);
-                inputLocation.value = item.location || '';
-                inputNotes.value = item.notes || '';
-                btnDeleteItem.classList.remove('hidden');
-                if (item.imageDataUrl) setFormImage(item.imageDataUrl);
-            } else {
-                document.getElementById('item-modal-title').textContent = 'Legg til ny vare';
-                inputId.value = '';
-                inputCategory.value = 'Hermetikk';
-                inputQty.value = 1;
-                inputUnit.value = 'stk';
-                inputNoExpiry.checked = false;
-                inputExpiry.disabled = false;
-                btnDeleteItem.classList.add('hidden');
-            }
-            itemModal.classList.remove('hidden');
-        }
-
-        function closeItemModal() {
-            itemModal.classList.add('hidden');
-        }
-
-        function setFormImage(dataUrl) {
-            currentImageDataUrl = dataUrl;
-            imgPreview.src = dataUrl;
-            imgPreviewBox.classList.remove('hidden');
-            btnAnalyzeAi.classList.remove('hidden');
-            const approxBytes = Math.round((dataUrl.length * 3) / 4);
-            imgSizeBadge.textContent = formatBytes(approxBytes);
-            imgSizeBadge.classList.remove('hidden');
-        }
-
-        function openSettingsModal(tabName = 'backup') {
-            document.getElementById('input-api-key').value = getSavedApiKey();
-            document.getElementById('select-ai-model').value = getSavedModel();
-            switchSettingsTab(tabName);
-            updateStats();
-            settingsModal.classList.remove('hidden');
-        }
-
-        function switchSettingsTab(tabName) {
-            document.querySelectorAll('.tab-btn').forEach(b => {
-                b.classList.toggle('active', b.dataset.tab === tabName);
-            });
-            ['backup', 'ai', 'pwa'].forEach(t => {
-                const el = document.getElementById(`tab-${t}`);
-                el.classList.toggle('hidden', t !== tabName);
-            });
-        }
-
-        // ============================================================================
-        // 8. HENDELSESLYTTERE
-        // ============================================================================
-
-        function bindEvents() {
-            // Åpne/lukke modaler
-            document.getElementById('btn-add-item').onclick = () => openItemModal();
-            document.getElementById('btn-close-item-modal').onclick = closeItemModal;
-            itemModal.onclick = (e) => { if (e.target === itemModal) closeItemModal(); };
-
-            document.getElementById('btn-open-settings').onclick = () => openSettingsModal('backup');
-            document.getElementById('stat-storage-card').onclick = () => openSettingsModal('backup');
-            document.getElementById('btn-close-settings').onclick = () => settingsModal.classList.add('hidden');
-            settingsModal.onclick = (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); };
-
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.onclick = () => switchSettingsTab(btn.dataset.tab);
-            });
-
-            // Lightbox
-            document.getElementById('btn-close-lightbox').onclick = () => lightbox.classList.add('hidden');
-            lightbox.onclick = (e) => { if (e.target === lightbox) lightbox.classList.add('hidden'); };
-
-            // Kamera / Galleri
-            const onFilePick = async (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                try {
-                    const dataUrl = await compressImage(file);
-                    setFormImage(dataUrl);
-                    showToast('Bilde komprimert og klart!', 'success');
-                } catch {
-                    showToast('Kunne ikke behandle bildet.', 'error');
-                } finally {
-                    e.target.value = '';
-                }
-            };
-            document.getElementById('input-camera').onchange = onFilePick;
-            document.getElementById('input-gallery').onchange = onFilePick;
-
-            document.getElementById('btn-remove-img').onclick = () => {
-                currentImageDataUrl = null;
-                imgPreviewBox.classList.add('hidden');
-                imgSizeBadge.classList.add('hidden');
-                btnAnalyzeAi.classList.add('hidden');
-            };
-
-            inputNoExpiry.onchange = () => {
-                inputExpiry.disabled = inputNoExpiry.checked;
-                if (inputNoExpiry.checked) inputExpiry.value = '';
-            };
-
-            // AI-analyse
-            btnAnalyzeAi.onclick = async () => {
-                if (!currentImageDataUrl) return;
-                btnAnalyzeAi.disabled = true;
-                aiBtnLabel.textContent = 'Analyserer bilde...';
-                try {
-                    const res = await analyzeImageWithAI(currentImageDataUrl);
-                    if (res) {
-                        if (res.navn) inputName.value = res.navn;
-                        if (res.kategori && Array.from(inputCategory.options).some(o => o.value === res.kategori)) {
-                            inputCategory.value = res.kategori;
-                        }
-                        if (res.antall && Number(res.antall) > 0) inputQty.value = Number(res.antall);
-                        if (res.enhet && Array.from(inputUnit.options).some(o => o.value === res.enhet)) {
-                            inputUnit.value = res.enhet;
-                        }
-                        if (res.utlopsdato && /^\d{4}-\d{2}-\d{2}$/.test(res.utlopsdato)) {
-                            inputNoExpiry.checked = false;
-                            inputExpiry.disabled = false;
-                            inputExpiry.value = res.utlopsdato;
-                        }
-                        if (res.notat && !inputNotes.value) inputNotes.value = res.notat;
-                        showToast('AI fylte ut skjemaet! Sjekk detaljene og lagre.', 'success');
-                    }
-                } catch (err) {
-                    showToast('AI-analyse feilet. Sjekk nøkkel eller nettforbindelse.', 'error');
-                } finally {
-                    btnAnalyzeAi.disabled = false;
-                    aiBtnLabel.textContent = 'Analyser bilde med AI';
-                }
-            };
-
-            // Lagre vare
-            itemForm.onsubmit = async (e) => {
+            // Fang opp nettleserens installasjonshendelse
+            window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
-                const name = inputName.value.trim();
-                if (!name) return;
-                const existingId = inputId.value;
-                const prev = existingId ? allItems.find(i => i.id === existingId) : null;
+                deferredInstallPrompt = e;
+                const installBtn = document.getElementById('btn-pwa-install');
+                if (installBtn) installBtn.classList.remove('hidden');
+            });
 
-                const item = {
-                    id: existingId || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()),
-                    name,
-                    category: inputCategory.value,
-                    quantity: Math.max(0, parseInt(inputQty.value, 10) || 0),
-                    unit: inputUnit.value,
-                    expiryDate: inputNoExpiry.checked ? '' : inputExpiry.value,
-                    noExpiry: inputNoExpiry.checked,
-                    location: inputLocation.value.trim(),
-                    notes: inputNotes.value.trim(),
-                    imageDataUrl: currentImageDataUrl,
-                    createdAt: prev ? prev.createdAt : Date.now(),
-                    updatedAt: Date.now()
-                };
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                const installBtn = document.getElementById('btn-pwa-install');
+                if (installBtn) installBtn.classList.add('hidden');
+                showToast('Beredskapslager er nå installert som app!', 'success');
+            });
 
-                await dbPut(item);
-                await refreshAll();
-                closeItemModal();
-                showToast(existingId ? 'Vare oppdatert!' : 'Vare lagret lokalt!', 'success');
-            };
-
-            // Slett enkeltvare
-            btnDeleteItem.onclick = () => {
-                const id = inputId.value;
-                const item = allItems.find(i => i.id === id);
-                if (!item) return;
-                showConfirm('Slette vare?', `Er du sikker på at du vil slette «${item.name}» permanent?`, [
-                    { label: 'Avbryt', cls: 'btn-secondary' },
-                    {
-                        label: 'Slett',
-                        cls: 'btn-danger-solid',
-                        onClick: async () => {
-                            await dbDelete(id);
-                            await refreshAll();
-                            closeItemModal();
-                            showToast('Vare slettet.', 'info');
-                        }
-                    }
-                ]);
-            };
-
-            // Klikk i varelisten (+/-, rediger, stort bilde)
-            elItemsList.onclick = async (e) => {
-                const btn = e.target.closest('[data-action]');
-                if (!btn) return;
-                const { action, id } = btn.dataset;
-                const item = allItems.find(i => i.id === id);
-                if (!item) return;
-
-                if (action === 'edit') {
-                    openItemModal(item);
-                } else if (action === 'view' && item.imageDataUrl) {
-                    document.getElementById('lightbox-img').src = item.imageDataUrl;
-                    lightbox.classList.remove('hidden');
-                } else if (action === 'inc' || action === 'dec') {
-                    const nextQty = Math.max(0, (Number(item.quantity) || 0) + (action === 'inc' ? 1 : -1));
-                    if (nextQty === item.quantity) return;
-                    item.quantity = nextQty;
-                    item.updatedAt = Date.now();
-                    await dbPut(item);
-                    await refreshAll();
-                }
-            };
-
-            // Søk, filter & sortering
-            const setStatus = (st) => {
-                filterStatus = st;
-                document.querySelectorAll('.pill').forEach(p => {
-                    p.classList.toggle('active', p.dataset.statusFilter === st);
+            // Registrer Service Worker direkte fra ./sw.js
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('./sw.js')
+                        .then(() => {
+                            updateSwStatus('Aktiv', 'badge-ok', 'Service Worker (./sw.js) er registrert. Appen fungerer offline.');
+                        })
+                        .catch(() => {
+                            updateSwStatus('Ikke aktiv', 'badge-soon', 'Fant ikke ./sw.js (eller kjøres uten HTTPS). Last opp sw.js i samme mappe.');
+                        });
                 });
-                renderList();
-            };
-
-            document.querySelectorAll('.pill').forEach(p => {
-                p.onclick = () => setStatus(p.dataset.statusFilter);
-            });
-            document.querySelectorAll('[data-card-filter]').forEach(c => {
-                c.onclick = () => setStatus(c.dataset.cardFilter);
-            });
-
-            document.getElementById('search-input').oninput = (e) => { searchQuery = e.target.value; renderList(); };
-            document.getElementById('category-filter').onchange = (e) => { filterCategory = e.target.value; renderList(); };
-            document.getElementById('sort-select').onchange = (e) => { sortMode = e.target.value; renderList(); };
-
-            // Gemini API-nøkkel innstillinger
-            document.getElementById('btn-toggle-key').onclick = () => {
-                const inp = document.getElementById('input-api-key');
-                inp.type = inp.type === 'password' ? 'text' : 'password';
-            };
-
-            document.getElementById('btn-save-api-key').onclick = () => {
-                const key = document.getElementById('input-api-key').value.trim();
-                const model = document.getElementById('select-ai-model').value;
-                localStorage.setItem(LS_API_KEY, key);
-                localStorage.setItem(LS_AI_MODEL, model);
-                showToast(key ? 'API-nøkkel og modell lagret lokalt!' : 'API-nøkkel fjernet.', 'success');
-            };
-
-            document.getElementById('btn-test-api-key').onclick = async () => {
-                const key = document.getElementById('input-api-key').value.trim();
-                const model = document.getElementById('select-ai-model').value;
-                if (!key) {
-                    showToast('Skriv inn en API-nøkkel først.', 'error');
-                    return;
-                }
-                const btn = document.getElementById('btn-test-api-key');
-                btn.disabled = true;
-                btn.textContent = 'Tester...';
-                try {
-                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-                    await callGeminiWithBackoff(url, { contents: [{ parts: [{ text: 'Svar kun med: OK' }] }] });
-                    localStorage.setItem(LS_API_KEY, key);
-                    localStorage.setItem(LS_AI_MODEL, model);
-                    showToast('Nøkkelen fungerer! Lagret lokalt.', 'success');
-                } catch {
-                    showToast('Nøkkelen feilet. Sjekk at den er gyldig i Google AI Studio.', 'error');
-                } finally {
-                    btn.disabled = false;
-                    btn.textContent = 'Test nøkkel';
-                }
-            };
-
-            // Eksport JSON
-            document.getElementById('btn-export-json').onclick = () => {
-                const data = { app: 'Beredskapslager', version: 2, exportedAt: new Date().toISOString(), items: allItems };
-                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-                downloadBlob(blob, `beredskapslager-backup-${new Date().toISOString().slice(0, 10)}.json`);
-                showToast(`Eksporterte ${allItems.length} varer til JSON!`, 'success');
-            };
-
-            // Import JSON (Slå sammen eller Erstatt)
-            document.getElementById('input-import-json').onchange = async (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                try {
-                    const parsed = JSON.parse(await file.text());
-                    const arr = Array.isArray(parsed) ? parsed : parsed.items;
-                    if (!Array.isArray(arr)) throw new Error();
-
-                    const sanitized = arr.map(it => ({
-                        id: it.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()),
-                        name: it.name || 'Ukjent vare',
-                        category: it.category || 'Annet',
-                        quantity: Number(it.quantity) >= 0 ? Number(it.quantity) : 1,
-                        unit: it.unit || 'stk',
-                        expiryDate: it.expiryDate || '',
-                        noExpiry: Boolean(it.noExpiry),
-                        location: it.location || '',
-                        notes: it.notes || '',
-                        imageDataUrl: it.imageDataUrl || null,
-                        createdAt: it.createdAt || Date.now(),
-                        updatedAt: Date.now()
-                    }));
-
-                    showConfirm(
-                        'Importer sikkerhetskopi',
-                        `Fant ${sanitized.length} varer i filen. Vil du slå dem sammen med eksisterende lager, eller erstatte alt?`,
-                        [
-                            { label: 'Avbryt', cls: 'btn-secondary' },
-                            {
-                                label: 'Slå sammen',
-                                cls: 'btn-primary',
-                                onClick: async () => {
-                                    await dbBulkPut(sanitized, false);
-                                    await refreshAll();
-                                    settingsModal.classList.add('hidden');
-                                    showToast(`La til/oppdaterte ${sanitized.length} varer!`, 'success');
-                                }
-                            },
-                            {
-                                label: 'Erstatt alt',
-                                cls: 'btn-danger-solid',
-                                onClick: async () => {
-                                    await dbBulkPut(sanitized, true);
-                                    await refreshAll();
-                                    settingsModal.classList.add('hidden');
-                                    showToast(`Lageret ble erstattet med ${sanitized.length} varer!`, 'success');
-                                }
-                            }
-                        ]
-                    );
-                } catch {
-                    showToast('Ugyldig JSON-fil.', 'error');
-                } finally {
-                    e.target.value = '';
-                }
-            };
-
-            // Eksport CSV (UTF-8 BOM + semikolon for Excel)
-            document.getElementById('btn-export-csv').onclick = () => {
-                const headers = ['Navn', 'Kategori', 'Antall', 'Enhet', 'Utløpsdato', 'Status', 'Lagringssted', 'Notat'];
-                const rows = allItems.map(it => [
-                    it.name || '',
-                    it.category || '',
-                    it.quantity ?? 0,
-                    it.unit || 'stk',
-                    it.noExpiry ? 'Ingen' : (it.expiryDate || ''),
-                    getExpiryInfo(it).label,
-                    it.location || '',
-                    it.notes || ''
-                ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'));
-
-                const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
-                downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `beredskapslager-${new Date().toISOString().slice(0, 10)}.csv`);
-                showToast('CSV-fil lastet ned!', 'success');
-            };
-
-            // Tøm hele lageret (Dobbel bekreftelse)
-            document.getElementById('btn-clear-all-start').onclick = () => {
-                if (allItems.length === 0) {
-                    showToast('Lageret er allerede tomt.', 'info');
-                    return;
-                }
-                showConfirm(
-                    'Tømme hele lageret?',
-                    `Dette vil slette alle ${allItems.length} varer og bilder fra enheten. Har du tatt sikkerhetskopi?`,
-                    [
-                        { label: 'Avbryt', cls: 'btn-secondary' },
-                        {
-                            label: 'Ja, gå videre',
-                            cls: 'btn-danger',
-                            onClick: () => {
-                                showConfirm(
-                                    'Siste bekreftelse',
-                                    'Alle data slettes permanent og kan ikke angres. Vil du tømme alt nå?',
-                                    [
-                                        { label: 'Avbryt', cls: 'btn-secondary' },
-                                        {
-                                            label: 'Slett alt permanent',
-                                            cls: 'btn-danger-solid',
-                                            onClick: async () => {
-                                                await dbClear();
-                                                await refreshAll();
-                                                settingsModal.classList.add('hidden');
-                                                showToast('Hele lageret er tømt.', 'info');
-                                            }
-                                        }
-                                    ]
-                                );
-                            }
-                        }
-                    ]
-                );
-            };
-
+            } else {
+                updateSwStatus('Ikke støttet', 'badge-none', 'Nettleseren støtter ikke Service Worker.');
+            }
+        }
+// ... existing code ... -->
             // Last ned manifest.json
             document.getElementById('btn-download-manifest').onclick = () => {
                 const blob = new Blob([JSON.stringify(buildManifestObject(), null, 2)], { type: 'application/manifest+json' });
                 downloadBlob(blob, 'manifest.json');
                 showToast('manifest.json lastet ned!', 'success');
+            };
+
+            // Direkte PWA-installasjon når nettleseren tillater det
+            document.getElementById('btn-pwa-install').onclick = async () => {
+                if (!deferredInstallPrompt) return;
+                deferredInstallPrompt.prompt();
+                const { outcome } = await deferredInstallPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    deferredInstallPrompt = null;
+                    document.getElementById('btn-pwa-install').classList.add('hidden');
+                }
             };
 
             // Last ned sw.js (Offline Service Worker)

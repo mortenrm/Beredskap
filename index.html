@@ -49,6 +49,10 @@
             --info-bg: rgba(56, 189, 248, 0.14);
             --info-border: rgba(56, 189, 248, 0.35);
 
+            --vurder: #fb923c;
+            --vurder-bg: rgba(251, 146, 60, 0.14);
+            --vurder-border: rgba(251, 146, 60, 0.4);
+
             --radius-sm: 10px;
             --radius-md: 14px;
             --radius-lg: 20px;
@@ -244,9 +248,17 @@
             gap: 10px;
         }
 
+        /* 5 kort: på mobil to og to, lagringskortet over hele bredden nederst */
+        #stat-storage-card {
+            grid-column: span 2;
+        }
+
         @media (min-width: 560px) {
             .stats-grid {
-                grid-template-columns: repeat(4, 1fr);
+                grid-template-columns: repeat(5, 1fr);
+            }
+            #stat-storage-card {
+                grid-column: auto;
             }
         }
 
@@ -272,6 +284,10 @@
 
         .stat-card.card-warning {
             border-color: var(--warning-border);
+        }
+
+        .stat-card.card-vurder {
+            border-color: var(--vurder-border);
         }
 
         .stat-card.card-info {
@@ -301,6 +317,7 @@
 
         .text-danger { color: var(--danger); }
         .text-warning { color: var(--warning); }
+        .text-vurder { color: var(--vurder); }
         .text-accent { color: var(--accent); }
         .text-info { color: var(--info); }
 
@@ -424,6 +441,21 @@
             border-color: var(--warning-border);
         }
 
+        .item-card.status-vurder {
+            border-color: var(--vurder-border);
+        }
+
+        .item-tip {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin: 6px 0 0;
+            line-height: 1.35;
+        }
+
+        .item-tip .tip-kilde {
+            color: var(--text-muted);
+        }
+
         .item-thumb {
             width: 82px;
             height: 82px;
@@ -524,6 +556,18 @@
             background: var(--accent-bg);
             color: #6ee7b7;
             border-color: var(--accent-border);
+        }
+
+        .badge-overok {
+            background: var(--info-bg);
+            color: #7dd3fc;
+            border-color: var(--info-border);
+        }
+
+        .badge-vurder {
+            background: var(--vurder-bg);
+            color: #fdba74;
+            border-color: var(--vurder-border);
         }
 
         .badge-none {
@@ -1156,13 +1200,22 @@
                 <div id="stat-units" class="stat-sub">0 enheter</div>
             </button>
 
-            <button type="button" class="stat-card card-danger" data-card-filter="expired">
+            <button type="button" class="stat-card card-danger" data-card-filter="utgatt">
                 <div class="stat-head">
-                    <span class="text-danger">Utløpt</span>
+                    <span class="text-danger">Utgått</span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                 </div>
                 <div id="stat-expired" class="stat-val text-danger">0</div>
-                <div class="stat-sub">Må sjekkes</div>
+                <div class="stat-sub">Kast eller bytt</div>
+            </button>
+
+            <button type="button" class="stat-card card-vurder" data-card-filter="vurder">
+                <div class="stat-head">
+                    <span class="text-vurder">Vurder</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </div>
+                <div id="stat-vurder" class="stat-val text-vurder">0</div>
+                <div class="stat-sub">Se, lukt, smak</div>
             </button>
 
             <button type="button" class="stat-card card-warning" data-card-filter="soon">
@@ -1195,7 +1248,8 @@
 
             <div class="pill-row" role="tablist" aria-label="Filtrer på status">
                 <button type="button" class="pill active" data-status-filter="all">Alle</button>
-                <button type="button" class="pill" data-status-filter="expired">Utløpt</button>
+                <button type="button" class="pill" data-status-filter="utgatt">Utgått</button>
+                <button type="button" class="pill" data-status-filter="vurder">Vurder</button>
                 <button type="button" class="pill" data-status-filter="soon">Snart utløp</button>
                 <button type="button" class="pill" data-status-filter="ok">OK</button>
                 <button type="button" class="pill" data-status-filter="none">Ingen dato</button>
@@ -1355,13 +1409,21 @@
                 <!-- Utløpsdato -->
                 <div class="box-card">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                        <label for="input-expiry" class="form-label" style="margin:0;">Utløpsdato (Best før)</label>
+                        <label for="input-expiry" class="form-label" style="margin:0;">Utløpsdato</label>
                         <label class="checkbox-row">
                             <input id="input-no-expiry" type="checkbox">
                             <span>Ingen utløpsdato</span>
                         </label>
                     </div>
                     <input id="input-expiry" type="date" class="input-field">
+                    <div id="date-kind-row" class="grid-2" style="margin-top:8px; align-items:center;">
+                        <select id="input-date-kind" class="select-field" aria-label="Hva slags dato">
+                            <option value="bf">Best før</option>
+                            <option value="sf">Siste forbruksdag</option>
+                        </select>
+                        <span class="helper-text" style="margin:0;">Siste forbruksdag: utgått dagen etter</span>
+                    </div>
+                    <p id="holdbar-line" class="date-text-line hidden"></p>
                     <p id="date-text-line" class="date-text-line hidden"></p>
                     <button type="button" id="btn-date-photo-open" class="link-btn" style="margin-top:6px;">Les datoen fra et bilde</button>
                     <div id="date-photo-box" class="date-photo-box hidden" style="margin-top:8px;">
@@ -1697,6 +1759,28 @@
         const DB_VERSION = 2;              // v2: gravsteiner og meta (synk)
         const STORE_NAME = 'items';
         const SOON_DAYS = 30;
+        // Holdbarhet etter datoen (04.12.2026): [trolig OK i dager, vurder til dager, tips]. Etter «vurder» er varen
+        // utgått. null = blir ikke utgått av alder alene. Tallene MÅ holdes like HOLDBAR_REGLER i beredskap_lager.py
+        // (appdaemon-repoet). Med synk mot HA vurderer Claude på boksen hver vare (item.holdbarhet), og den vurderingen
+        // gjelder så lenge navn, kategori og datotype er de samme som da den ble gjort.
+        const HOLDBAR_REGLER = {
+            'Vann': [365, 1825, 'Uåpnet vann holder seg lenge. Bytt det om det lukter eller smaker rart.'],
+            'Drikke': [180, 365, 'Se etter bulende kartong eller boks, og smak forsiktig.'],
+            'Hermetikk': [365, 1095, 'Hel boks holder lenge. Kast om den buler, lekker, ruster eller freser ved åpning.'],
+            'Tørrvarer': [180, 730, 'Se etter møll, fukt og harsk lukt. Salt og sukker blir ikke dårlig.'],
+            'Frysetørket': [730, 1825, 'Tett pose holder lenge. Kast om posen er punktert eller maten lukter harskt.'],
+            'Fryser': [180, null, 'Trygt så lenge det har vært frosset. Kvaliteten synker, se etter frostsvie.'],
+            'Olje & fett': [90, 365, 'Lukt og smak. Harsk olje lukter skarpt eller som maling, da kastes den.'],
+            'Snacks & søtt': [180, 365, 'Grå sjokolade er trygg. Nøtter og chips kan bli harske.'],
+            'Medisin & Førstehjelp': [0, 0, 'Utgåtte medisiner leveres på apoteket. Kjøp nye.'],
+            'Hygiene': [365, 1095, 'Virker som regel lenge. Solkrem og desinfeksjon svekkes over tid.'],
+            'Energi & Lys': [180, 1095, 'Test batterier og lykter. Kast batterier som lekker.'],
+            'Utstyr': [365, null, 'Sjekk at det virker. Bytt filtre og pakninger etter produsentens råd.'],
+            'Dyrefôr': [90, 270, 'Tørrfôr kan bli harskt. Se etter møll og fukt.'],
+            'Annet': [30, 365, 'Se, lukt og smak før bruk.']
+        };
+        const SF_REGEL = [0, 0, 'Siste forbruksdag: ikke spis det etter datoen.'];
+        const SF_FRYSER = [0, null, 'Trygt hvis det ble fryst før datoen og har vært frosset hele tiden.'];
         const MAX_IMG_DIM = 800;
         const IMG_QUALITY = 0.7;
 
@@ -1753,6 +1837,7 @@
         const inputUnit = document.getElementById('input-unit');
         const inputExpiry = document.getElementById('input-expiry');
         const inputNoExpiry = document.getElementById('input-no-expiry');
+        const inputDateKind = document.getElementById('input-date-kind');
         const inputLocation = document.getElementById('input-location');
         const inputNotes = document.getElementById('input-notes');
         const imgPreviewBox = document.getElementById('img-preview-box');
@@ -2030,53 +2115,92 @@
         // 4. DATO-, STATUS- & TEKSTHJELPERE
         // ============================================================================
 
-        function getExpiryStatus(expiryDate) {
-            if (!expiryDate) {
-                return { code: 'none', label: 'Ingen dato', badgeClass: 'badge-none', cardClass: '', days: Infinity };
+        // Det Claude sin vurdering bygger på (samme som holdbar_grunnlag i beredskap_lager.py)
+        function holdbarGrunnlag(item) {
+            return `${item.name || ''}|${item.category || ''}|${item.dateKind === 'sf' ? 'sf' : 'bf'}`;
+        }
+
+        // { ok, vurder (null = aldri utgått), tips, kilde: 'claude' | 'regel' } i dager etter datoen
+        function holdbarRegel(item) {
+            const sf = item.dateKind === 'sf';
+            const kat = HOLDBAR_REGLER[item.category] || HOLDBAR_REGLER['Annet'];
+            if (sf && item.category !== 'Fryser') {
+                return { ok: SF_REGEL[0], vurder: SF_REGEL[1], tips: SF_REGEL[2], kilde: 'regel' };
             }
+            const h = item.holdbarhet;
+            if (h && typeof h === 'object' && h.grunnlag === holdbarGrunnlag(item) && Number.isFinite(Number(h.ok))) {
+                const ok = Math.max(0, Number(h.ok));
+                const vurder = h.vurder === null || h.vurder === undefined ? null : Math.max(ok, Number(h.vurder) || 0);
+                return { ok, vurder, tips: h.tips || kat[2], kilde: 'claude' };
+            }
+            if (sf) return { ok: SF_FRYSER[0], vurder: SF_FRYSER[1], tips: SF_FRYSER[2], kilde: 'regel' };
+            return { ok: kat[0], vurder: kat[1], tips: kat[2], kilde: 'regel' };
+        }
+
+        function alderTekst(dager) {
+            const d = Math.abs(Math.round(dager));
+            if (d < 60) return `${d} d`;
+            if (d < 730) return `${Math.round(d / 30.44)} mnd`;
+            return `${Math.floor(d / 365)} år`;
+        }
+
+        // Linja under datoen i skjemaet: hva som gjelder etter datoen, og hvem som har vurdert det
+        function holdbarTekst(item) {
+            const r = holdbarRegel(item);
+            let t;
+            if (r.ok === 0 && r.vurder === 0) {
+                t = 'Utgått dagen etter datoen';
+            } else {
+                const deler = [r.ok > 0 ? `trolig OK i ${alderTekst(r.ok)}` : 'sjekk før bruk'];
+                if (r.vurder === null) deler.push('blir ikke utgått av alder alene');
+                else if (r.vurder > r.ok) deler.push(`vurder til ${alderTekst(r.vurder)}`);
+                else deler.push('så utgått');
+                t = 'Etter datoen: ' + deler.join(', ');
+            }
+            const sfRegel = item.dateKind === 'sf' && item.category !== 'Fryser';
+            const kilde = r.kilde === 'claude' ? 'vurdert av Claude' : `regel for ${sfRegel ? 'siste forbruksdag' : (item.category || 'Annet')}`;
+            const venter = r.kilde === 'regel' && !sfRegel && synkOppsett() ? ' Claude på HA-boksen vurderer varen etter synk.' : '';
+            return `${t} (${kilde}). ${r.tips}${venter}`;
+        }
+
+        // Status for en vare. Over datoen: «trolig OK», «vurder» eller «utgått» etter holdbarRegel.
+        // rank styrer sorteringen: utgått, vurder, snart, over datoen men OK, OK, ingen dato.
+        function getExpiryStatus(item) {
+            const expiryDate = item ? item.expiryDate : '';
+            const ingen = { code: 'none', label: 'Ingen dato', badgeClass: 'badge-none', cardClass: '', days: Infinity, rank: 5, tips: '' };
+            if (!expiryDate) return ingen;
             const today = new Date();
             today.setHours(0, 0, 0, 0);
             const parts = expiryDate.split('-').map(Number);
-            if (parts.length !== 3 || parts.some(isNaN)) {
-                return { code: 'none', label: 'Ingen dato', badgeClass: 'badge-none', cardClass: '', days: Infinity };
-            }
+            if (parts.length !== 3 || parts.some(isNaN)) return ingen;
             const exp = new Date(parts[0], parts[1] - 1, parts[2]);
             const diffDays = Math.round((exp - today) / 86400000);
+            const sf = item.dateKind === 'sf';
 
             if (diffDays < 0) {
-                return {
-                    code: 'expired',
-                    label: `Utløpt (${Math.abs(diffDays)}d siden)`,
-                    badgeClass: 'badge-expired',
-                    cardClass: 'status-expired',
-                    days: diffDays
-                };
+                const over = -diffDays;
+                const r = holdbarRegel(item);
+                if (over <= r.ok) {
+                    return { code: 'overok', label: `Over datoen (${alderTekst(over)}), trolig OK`, badgeClass: 'badge-overok',
+                             cardClass: '', days: diffDays, rank: 3, tips: r.tips, kilde: r.kilde };
+                }
+                if (r.vurder === null || over <= r.vurder) {
+                    return { code: 'vurder', label: `Vurder (${alderTekst(over)} over)`, badgeClass: 'badge-vurder',
+                             cardClass: 'status-vurder', days: diffDays, rank: 1, tips: r.tips, kilde: r.kilde };
+                }
+                return { code: 'utgatt', label: `Utgått (${alderTekst(over)} over)`, badgeClass: 'badge-expired',
+                         cardClass: 'status-expired', days: diffDays, rank: 0, tips: r.tips, kilde: r.kilde };
             }
             if (diffDays === 0) {
-                return {
-                    code: 'soon',
-                    label: 'Utløper i dag',
-                    badgeClass: 'badge-soon',
-                    cardClass: 'status-soon',
-                    days: 0
-                };
+                return { code: 'soon', label: sf ? 'Siste forbruksdag i dag' : 'Utløper i dag', badgeClass: 'badge-soon',
+                         cardClass: 'status-soon', days: 0, rank: 2, tips: '' };
             }
             if (diffDays <= SOON_DAYS) {
-                return {
-                    code: 'soon',
-                    label: `${diffDays} dager igjen`,
-                    badgeClass: 'badge-soon',
-                    cardClass: 'status-soon',
-                    days: diffDays
-                };
+                return { code: 'soon', label: `${diffDays} dager igjen`, badgeClass: 'badge-soon',
+                         cardClass: 'status-soon', days: diffDays, rank: 2, tips: '' };
             }
-            return {
-                code: 'ok',
-                label: `Best før ${formatDateNo(expiryDate)}`,
-                badgeClass: 'badge-ok',
-                cardClass: '',
-                days: diffDays
-            };
+            return { code: 'ok', label: `${sf ? 'Siste forbruksdag' : 'Best før'} ${formatDateNo(expiryDate)}`, badgeClass: 'badge-ok',
+                     cardClass: '', days: diffDays, rank: 4, tips: '' };
         }
 
         function formatDateNo(isoDate) {
@@ -2297,12 +2421,14 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
         function updateStats() {
             let totalUnits = 0;
             let expiredCount = 0;
+            let vurderCount = 0;
             let soonCount = 0;
 
             for (const item of allItems) {
                 totalUnits += Number(item.quantity) || 0;
-                const st = getExpiryStatus(item.expiryDate);
-                if (st.code === 'expired') expiredCount++;
+                const st = getExpiryStatus(item);
+                if (st.code === 'utgatt') expiredCount++;
+                else if (st.code === 'vurder') vurderCount++;
                 else if (st.code === 'soon') soonCount++;
             }
 
@@ -2310,6 +2436,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
             elStatTotal.textContent = allItems.length;
             elStatUnits.textContent = `${totalUnits} enheter`;
             elStatExpired.textContent = expiredCount;
+            document.getElementById('stat-vurder').textContent = vurderCount;
             elStatSoon.textContent = soonCount;
             elStatStorage.textContent = sizeStr;
             elHeaderStorage.textContent = `${allItems.length} varer · ${sizeStr}${synkTekstKort()}`;
@@ -2324,8 +2451,9 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
             const q = searchQuery.trim().toLowerCase();
 
             const filtered = allItems.filter((item) => {
-                const st = getExpiryStatus(item.expiryDate);
-                if (filterStatus !== 'all' && st.code !== filterStatus) return false;
+                const st = getExpiryStatus(item);
+                // «OK» tar også med varer som er over datoen, men trolig OK
+                if (filterStatus !== 'all' && st.code !== filterStatus && !(filterStatus === 'ok' && st.code === 'overok')) return false;
                 if (filterCategory !== 'all' && item.category !== filterCategory) return false;
                 if (q) {
                     const hay = `${item.name || ''} ${item.category || ''} ${item.location || ''} ${item.notes || ''} ${item.barcode || ''}`.toLowerCase();
@@ -2341,10 +2469,11 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 if (sortMode === 'newest') {
                     return (b.createdAt || 0) - (a.createdAt || 0);
                 }
-                // Standard: Utløpsdato først
-                const da = getExpiryStatus(a.expiryDate).days;
-                const dbDays = getExpiryStatus(b.expiryDate).days;
-                if (da !== dbDays) return da - dbDays;
+                // Standard: utgått, vurder, snart, over datoen men OK, OK, ingen dato; så etter datoen
+                const sa = getExpiryStatus(a);
+                const sb = getExpiryStatus(b);
+                if (sa.rank !== sb.rank) return sa.rank - sb.rank;
+                if (sa.days !== sb.days) return sa.days - sb.days;
                 return (a.name || '').localeCompare(b.name || '', 'nb');
             });
 
@@ -2363,7 +2492,10 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
             }
 
             elItemsList.innerHTML = filtered.map((item) => {
-                const st = getExpiryStatus(item.expiryDate);
+                const st = getExpiryStatus(item);
+                const tipsHtml = st.tips && ['overok', 'vurder', 'utgatt'].includes(st.code)
+                    ? `<p class="item-tip">${escapeHtml(st.tips)}${st.kilde === 'claude' ? ' <span class="tip-kilde">(Claude)</span>' : ''}</p>`
+                    : '';
                 const thumbHtml = item.image
                     ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" data-lightbox-src="${item.image}">`
                     : `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
@@ -2394,6 +2526,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                                 ${item.aiStatus === 'ny' || item.aiStatus === 'tolkes' ? '<span class="badge badge-tolkes">Kjennes igjen …</span>' : ''}
                                 ${item.aiStatus === 'feilet' ? '<span class="badge badge-soon">Ikke kjent igjen</span>' : ''}
                             </div>
+                            ${tipsHtml}
                             ${locHtml}
                             ${notesHtml}
                             <div class="item-footer">
@@ -2487,6 +2620,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 inputNoExpiry.checked = !hasExpiry;
                 inputExpiry.disabled = !hasExpiry;
                 inputExpiry.value = item.expiryDate || '';
+                inputDateKind.value = item.dateKind === 'sf' ? 'sf' : 'bf';
                 inputLocation.value = item.location || '';
                 inputNotes.value = item.notes || '';
                 setPreviewImage(item.image || null);
@@ -2502,12 +2636,35 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 inputNoExpiry.checked = false;
                 inputExpiry.disabled = false;
                 inputExpiry.value = '';
+                inputDateKind.value = 'bf';
                 setPreviewImage(null);
                 showBarcodeLine('');
                 resetDatePhoto(null);
                 btnDeleteItem.classList.add('hidden');
             }
+            oppdaterHoldbarLinje();
             itemModal.classList.remove('hidden');
+        }
+
+        // Viser hva som gjelder etter datoen for varen slik den står i skjemaet nå. Claude sin vurdering brukes
+        // bare hvis navn, kategori og datotype er de samme som da den ble gjort (ellers kategoriregelen).
+        function oppdaterHoldbarLinje() {
+            const linje = document.getElementById('holdbar-line');
+            const harDato = !inputNoExpiry.checked && Boolean(inputExpiry.value);
+            document.getElementById('date-kind-row').classList.toggle('hidden', inputNoExpiry.checked);
+            if (!harDato) {
+                linje.textContent = '';
+                linje.classList.add('hidden');
+                return;
+            }
+            const existing = inputId.value ? allItems.find((i) => i.id === inputId.value) : null;
+            linje.textContent = holdbarTekst({
+                name: inputName.value.trim(),
+                category: inputCategory.value,
+                dateKind: inputDateKind.value,
+                holdbarhet: existing ? existing.holdbarhet : null
+            });
+            linje.classList.remove('hidden');
         }
 
         function closeItemModal() {
@@ -2578,7 +2735,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
             const headers = ['Varenavn', 'Kategori', 'Antall', 'Enhet', 'Utløpsdato', 'Status', 'Lagringssted', 'Notat', 'Strekkode'];
             const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
             const rows = allItems.map((it) => {
-                const st = getExpiryStatus(it.expiryDate);
+                const st = getExpiryStatus(it);
                 return [
                     it.name,
                     it.category,
@@ -2621,6 +2778,8 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                     dateText: typeof x.dateText === 'string' ? x.dateText.slice(0, 200) : '',
                     aiStatus: typeof x.aiStatus === 'string' ? x.aiStatus : '',
                     aiText: typeof x.aiText === 'string' ? x.aiText.slice(0, 200) : '',
+                    dateKind: x.dateKind === 'sf' ? 'sf' : 'bf',
+                    holdbarhet: x.holdbarhet && typeof x.holdbarhet === 'object' ? x.holdbarhet : null,
                     createdAt: x.createdAt || Date.now(),
                     updatedAt: Date.now()
                 }));
@@ -2754,7 +2913,12 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
             inputNoExpiry.onchange = () => {
                 inputExpiry.disabled = inputNoExpiry.checked;
                 if (inputNoExpiry.checked) inputExpiry.value = '';
+                oppdaterHoldbarLinje();
             };
+            for (const [el, hendelse] of [[inputExpiry, 'change'], [inputExpiry, 'input'], [inputDateKind, 'change'],
+                                          [inputCategory, 'change'], [inputName, 'input']]) {
+                el.addEventListener(hendelse, oppdaterHoldbarLinje);
+            }
 
             // Lagre vare
             itemForm.onsubmit = async (e) => {
@@ -2781,6 +2945,9 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                     dateText: existing ? (existing.dateText || '') : '',
                     aiStatus: existing ? (existing.aiStatus || '') : '',
                     aiText: existing ? (existing.aiText || '') : '',
+                    dateKind: inputDateKind.value === 'sf' ? 'sf' : 'bf',
+                    // Claude sin vurdering følger med; den gjelder bare så lenge navn, kategori og datotype er like
+                    holdbarhet: existing ? (existing.holdbarhet || null) : null,
                     createdAt: existing ? existing.createdAt : Date.now(),
                     updatedAt: Date.now()
                 };
@@ -3193,7 +3360,10 @@ self.addEventListener('fetch', (e) => {
                             onClick: async () => {
                                 existing.quantity = (Number(existing.quantity) || 0) + 1;
                                 existing.updatedAt = Date.now();
-                                if (parsed.expiry && !existing.expiryDate) existing.expiryDate = parsed.expiry;
+                                if (parsed.expiry && !existing.expiryDate) {
+                                    existing.expiryDate = parsed.expiry;
+                                    existing.dateKind = parsed.expiryKind === 'siste forbruksdag' ? 'sf' : 'bf';
+                                }
                                 await dbPut(existing);
                                 await refreshAll();
                                 closeItemModal();
@@ -3215,6 +3385,8 @@ self.addEventListener('fetch', (e) => {
                 inputNoExpiry.checked = false;
                 inputExpiry.disabled = false;
                 inputExpiry.value = parsed.expiry;
+                inputDateKind.value = parsed.expiryKind === 'siste forbruksdag' ? 'sf' : 'bf';
+                oppdaterHoldbarLinje();
                 extra = `${parsed.expiryKind} fra koden: ${formatDateNo(parsed.expiry)}`;
             }
             showBarcodeLine(ean, extra);
@@ -3580,6 +3752,9 @@ self.addEventListener('fetch', (e) => {
                         inputNoExpiry.checked = false;
                         inputExpiry.disabled = false;
                         inputExpiry.value = r.expiryDate;
+                        if (/siste/i.test(r.kind || '')) inputDateKind.value = 'sf';
+                        else if (/best/i.test(r.kind || '')) inputDateKind.value = 'bf';
+                        oppdaterHoldbarLinje();
                         status.textContent = `${r.kind || 'Dato'}: ${formatDateNo(r.expiryDate)}. Sjekk at det stemmer.`;
                         currentDateImageDataUrl = null;
                     } else {

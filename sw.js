@@ -1,7 +1,7 @@
 // Service worker for beredskapslageret.
 // Nett først, cache som reserve: en ny index.html vises med en gang den er lastet opp,
 // og appen virker fortsatt uten nett med sist kjente versjon.
-const CACHE_NAME = 'beredskapslager-v10';
+const CACHE_NAME = 'beredskapslager-v11';
 const ASSETS = [
   './',
   './index.html',

@@ -456,6 +456,18 @@
             color: var(--text-muted);
         }
 
+        .item-dates {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin: 6px 0 0;
+            line-height: 1.35;
+        }
+
+        .item-dates.utgatt {
+            color: #fda4af;
+        }
+
         .item-thumb {
             width: 82px;
             height: 82px;
@@ -2144,12 +2156,55 @@
             return `${Math.floor(d / 365)} år`;
         }
 
+        // Datoen `dager` etter isoDate (yyyy-mm-dd), som yyyy-mm-dd. Regnes i lokal tid, så sommertid ikke flytter dagen.
+        function leggTilDager(isoDate, dager) {
+            const p = String(isoDate || '').split('-').map(Number);
+            if (p.length !== 3 || p.some(isNaN)) return '';
+            const d = new Date(p[0], p[1] - 1, p[2] + Math.round(dager));
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        // { okTil, vurderTil (null = aldri utgått av alder), utgattFra } som yyyy-mm-dd, ut fra datoen og holdbarRegel.
+        // null når varen ikke har dato.
+        function holdbarDatoer(item) {
+            if (!item || !item.expiryDate) return null;
+            const r = holdbarRegel(item);
+            const vurderTil = r.vurder === null ? null : leggTilDager(item.expiryDate, r.vurder);
+            return {
+                okTil: r.ok > 0 ? leggTilDager(item.expiryDate, r.ok) : '',
+                vurderTil,
+                utgattFra: r.vurder === null ? null : leggTilDager(item.expiryDate, r.vurder + 1),
+                r
+            };
+        }
+
+        // Linja med datoer på kortet. Tom når datoene ikke sier mer enn merket (siste forbruksdag før datoen).
+        function holdbarDatoLinje(item, st) {
+            const d = holdbarDatoer(item);
+            if (!d) return '';
+            const { r } = d;
+            if (st.code === 'utgatt') return `Utgått fra ${formatDateNo(d.utgattFra)}`;
+            if (r.ok === 0 && r.vurder === 0) return '';
+            const deler = [];
+            if (d.okTil && st.code !== 'vurder') deler.push(`Trolig OK til ${formatDateNo(d.okTil)}`);
+            if (r.vurder === null) deler.push(deler.length ? 'blir ikke utgått av alder alene' : 'Blir ikke utgått av alder alene');
+            else if (r.vurder > r.ok) deler.push(`${deler.length ? 'vurder' : 'Kan brukes etter sjekk'} til ${formatDateNo(d.vurderTil)}`);
+            return deler.join(' · ');
+        }
+
         // Linja under datoen i skjemaet: hva som gjelder etter datoen, og hvem som har vurdert det
         function holdbarTekst(item) {
             const r = holdbarRegel(item);
+            const d = holdbarDatoer(item);
             let t;
             if (r.ok === 0 && r.vurder === 0) {
-                t = 'Utgått dagen etter datoen';
+                t = d ? `Utgått fra ${formatDateNo(d.utgattFra)} (dagen etter datoen)` : 'Utgått dagen etter datoen';
+            } else if (d) {
+                const deler = [r.ok > 0 ? `trolig OK til ${formatDateNo(d.okTil)}` : 'sjekk før bruk'];
+                if (r.vurder === null) deler.push('blir ikke utgått av alder alene');
+                else if (r.vurder > r.ok) deler.push(`vurder til ${formatDateNo(d.vurderTil)}, utgått fra ${formatDateNo(d.utgattFra)}`);
+                else deler.push(`utgått fra ${formatDateNo(d.utgattFra)}`);
+                t = 'Etter datoen: ' + deler.join(', ');
             } else {
                 const deler = [r.ok > 0 ? `trolig OK i ${alderTekst(r.ok)}` : 'sjekk før bruk'];
                 if (r.vurder === null) deler.push('blir ikke utgått av alder alene');
@@ -2496,6 +2551,10 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 const tipsHtml = st.tips && ['overok', 'vurder', 'utgatt'].includes(st.code)
                     ? `<p class="item-tip">${escapeHtml(st.tips)}${st.kilde === 'claude' ? ' <span class="tip-kilde">(Claude)</span>' : ''}</p>`
                     : '';
+                const datoLinje = holdbarDatoLinje(item, st);
+                const datoHtml = datoLinje
+                    ? `<p class="item-dates${st.code === 'utgatt' ? ' utgatt' : ''}">${escapeHtml(datoLinje)}</p>`
+                    : '';
                 const thumbHtml = item.image
                     ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" data-lightbox-src="${item.image}">`
                     : `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
@@ -2526,6 +2585,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                                 ${item.aiStatus === 'ny' || item.aiStatus === 'tolkes' ? '<span class="badge badge-tolkes">Kjennes igjen …</span>' : ''}
                                 ${item.aiStatus === 'feilet' ? '<span class="badge badge-soon">Ikke kjent igjen</span>' : ''}
                             </div>
+                            ${datoHtml}
                             ${tipsHtml}
                             ${locHtml}
                             ${notesHtml}
@@ -2662,6 +2722,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 name: inputName.value.trim(),
                 category: inputCategory.value,
                 dateKind: inputDateKind.value,
+                expiryDate: inputExpiry.value,
                 holdbarhet: existing ? existing.holdbarhet : null
             });
             linje.classList.remove('hidden');

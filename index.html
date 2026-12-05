@@ -1123,6 +1123,23 @@
         .scan-frame { position: absolute; inset: 22% 10%; border: 2px solid var(--accent); border-radius: 12px; box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.38); pointer-events: none; }
         .scan-frame::after { content: ''; position: absolute; left: 6%; right: 6%; top: 50%; height: 2px; background: var(--danger); opacity: 0.7; }
         .fab-row { position: fixed; right: 16px; bottom: calc(18px + var(--safe-bottom, 0px)); display: flex; gap: 10px; align-items: center; z-index: 25; }
+        .fab-small.is-on { background: rgba(56, 189, 248, 0.2); border-color: rgba(56, 189, 248, 0.65); color: #7dd3fc; }
+        @media (max-width: 400px) { .fab-fryser-tekst { display: none; } }
+        .mangler-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--bg-surface); border: 1px solid var(--accent-border); color: var(--text-primary); }
+        .mangler-card:active { transform: scale(0.99); }
+        .mangler-ikon { display: inline-flex; padding: 8px; border-radius: 10px; background: var(--accent-bg); color: #6ee7b7; }
+        .mangler-tekst { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+        .mangler-tekst > span { font-size: 0.78rem; color: var(--text-secondary); }
+        .mangler-resultat { display: flex; flex-direction: column; gap: 12px; }
+        .mangler-resultat h3 { font-size: 0.95rem; margin: 4px 0 0; }
+        .mangler-sammendrag { margin: 0; font-size: 0.9rem; line-height: 1.45; }
+        .mangler-omrade { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+        .mangler-omrade:last-child { border-bottom: none; }
+        .mangler-omrade .badge { flex-shrink: 0; min-width: 64px; text-align: center; }
+        .mangler-kjop { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; cursor: pointer; }
+        .mangler-kjop input { margin-top: 3px; width: 18px; height: 18px; flex-shrink: 0; }
+        .mangler-kjop.kjopt .mangler-vare { text-decoration: line-through; color: var(--text-muted); }
+        .mangler-kjop small { display: block; color: var(--text-secondary); font-size: 0.78rem; margin-top: 2px; }
         .fab-small { display: inline-flex; align-items: center; gap: 7px; padding: 13px 15px; border-radius: 16px; background: var(--bg-surface); border: 1px solid var(--border-light); color: var(--text-primary); font-size: 0.88rem; font-weight: 700; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); }
         .barcode-line { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text-secondary); margin: -6px 0 0; }
         .barcode-line code { background: var(--bg-input); padding: 1px 6px; border-radius: 4px; }
@@ -1249,6 +1266,18 @@
             </button>
         </section>
 
+        <!-- HVA MANGLER JEG? (Claude på HA-boksen, krever synk) -->
+        <button type="button" id="btn-mangler" class="mangler-card">
+            <span class="mangler-ikon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
+            </span>
+            <span class="mangler-tekst">
+                <strong>Hva mangler jeg?</strong>
+                <span id="mangler-sub">Sjekk lageret mot rådene om egenberedskap</span>
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
         <!-- SØK, FILTER & SORTERING -->
         <section class="filter-panel">
             <div class="search-wrap">
@@ -1305,6 +1334,10 @@
     <!-- FLYTENDE KNAPP: LEGG TIL VARE -->
     <div class="fab-wrap">
         <div class="fab-row">
+            <button id="btn-fryser-modus" type="button" class="fab-small fab-fryser" aria-pressed="false" aria-label="Fryser-modus: nye varer legges i fryseren med fryst dato" title="Fryser-modus">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="3.3" y1="7" x2="20.7" y2="17"/><line x1="3.3" y1="17" x2="20.7" y2="7"/><polyline points="9 4 12 6 15 4"/><polyline points="9 20 12 18 15 20"/></svg>
+                <span class="fab-fryser-tekst">Fryser</span>
+            </button>
             <button id="btn-quick-scan" type="button" class="fab-small" aria-label="Skann strekkode">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8"/><path d="M11 8v8"/><path d="M15 8v8"/><path d="M18 8v8"/></svg>
                 <span>Skann</span>
@@ -1421,7 +1454,7 @@
                 <!-- Utløpsdato -->
                 <div class="box-card">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                        <label for="input-expiry" class="form-label" style="margin:0;">Utløpsdato</label>
+                        <label id="expiry-label" for="input-expiry" class="form-label" style="margin:0;">Utløpsdato</label>
                         <label class="checkbox-row">
                             <input id="input-no-expiry" type="checkbox">
                             <span>Ingen utløpsdato</span>
@@ -1432,8 +1465,9 @@
                         <select id="input-date-kind" class="select-field" aria-label="Hva slags dato">
                             <option value="bf">Best før</option>
                             <option value="sf">Siste forbruksdag</option>
+                            <option value="fr">Fryst dato</option>
                         </select>
-                        <span class="helper-text" style="margin:0;">Siste forbruksdag: utgått dagen etter</span>
+                        <span id="date-kind-help" class="helper-text" style="margin:0;">Best før: kan ofte brukes etter datoen</span>
                     </div>
                     <p id="holdbar-line" class="date-text-line hidden"></p>
                     <p id="date-text-line" class="date-text-line hidden"></p>
@@ -1685,6 +1719,51 @@
          MODAL 3: BEKREFTELSESDIALOG (SLETT / IMPORT / TØM ALT)
          ====================================================================== -->
     <!-- STREKKODELESER -->
+    <!-- ======================================================================
+         MODAL: HVA MANGLER JEG?
+         ====================================================================== -->
+    <div id="mangler-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mangler-title">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h2 id="mangler-title" class="modal-title">Hva mangler jeg?</h2>
+                <button type="button" id="btn-close-mangler" class="btn-close" aria-label="Lukk">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="helper-text" style="margin:0;">Claude på HA-boksen sammenligner lageret med rådene fra DSB om å klare seg selv i minst en uke, og lager en innkjøpsliste. Det tar et par minutter, og du får varsel når det er klart.</p>
+                <div class="box-card">
+                    <div class="grid-2">
+                        <div>
+                            <label for="m-personer" class="form-label">Voksne</label>
+                            <input id="m-personer" type="number" min="1" max="20" step="1" value="1" class="input-field">
+                        </div>
+                        <div>
+                            <label for="m-barn" class="form-label">Barn</label>
+                            <input id="m-barn" type="number" min="0" max="20" step="1" value="0" class="input-field">
+                        </div>
+                        <div>
+                            <label for="m-dager" class="form-label">Skal holde i</label>
+                            <select id="m-dager" class="select-field">
+                                <option value="3">3 døgn</option>
+                                <option value="7">7 døgn (DSB)</option>
+                                <option value="14">14 døgn</option>
+                                <option value="30">30 døgn</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="m-dyr" class="form-label">Husdyr</label>
+                            <input id="m-dyr" type="text" maxlength="120" class="input-field" placeholder="F.eks. katt">
+                        </div>
+                    </div>
+                </div>
+                <button type="button" id="btn-mangler-start" class="btn btn-primary" style="width:100%;">Sjekk lageret</button>
+                <p id="mangler-status" class="helper-text hidden" style="margin:0;"></p>
+                <div id="mangler-resultat" class="mangler-resultat hidden"></div>
+            </div>
+        </div>
+    </div>
+
     <div id="scan-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scan-title">
         <div class="modal-sheet">
             <div class="modal-header">
@@ -1793,6 +1872,13 @@
         };
         const SF_REGEL = [0, 0, 'Siste forbruksdag: ikke spis det etter datoen.'];
         const SF_FRYSER = [0, null, 'Trygt hvis det ble fryst før datoen og har vært frosset hele tiden.'];
+        // Fryst dato (05.12.2026): datoen er dagen varen ble frosset (vilt, kjøtt, bær ...). ok = lagringstid i fryseren
+        // regnet fra den dagen («god til»). null = blir ikke utrygg så lenge den har vært frosset, bare dårligere.
+        // MÅ holdes lik FR_REGEL i beredskap_lager.py. Med synk gir Claude lagringstid per vare (vilt lenger, deig kortere).
+        const FR_REGEL = [180, null, 'Trygt så lenge det har vært frosset. Etter lagringstiden blir det tørrere og kan smake harskt.'];
+        const LS_FRYSER = 'beredskap_fryser_modus';
+        const LS_HUSSTAND = 'beredskap_husstand';
+        const LS_MANGLER = 'beredskap_mangler';
         const MAX_IMG_DIM = 800;
         const IMG_QUALITY = 0.7;
 
@@ -2129,7 +2215,12 @@
 
         // Det Claude sin vurdering bygger på (samme som holdbar_grunnlag i beredskap_lager.py)
         function holdbarGrunnlag(item) {
-            return `${item.name || ''}|${item.category || ''}|${item.dateKind === 'sf' ? 'sf' : 'bf'}`;
+            return `${item.name || ''}|${item.category || ''}|${datoType(item)}`;
+        }
+
+        // 'bf' (best før, standard), 'sf' (siste forbruksdag) eller 'fr' (fryst dato)
+        function datoType(item) {
+            return item && (item.dateKind === 'sf' || item.dateKind === 'fr') ? item.dateKind : 'bf';
         }
 
         // { ok, vurder (null = aldri utgått), tips, kilde: 'claude' | 'regel' } i dager etter datoen
@@ -2146,6 +2237,7 @@
                 return { ok, vurder, tips: h.tips || kat[2], kilde: 'claude' };
             }
             if (sf) return { ok: SF_FRYSER[0], vurder: SF_FRYSER[1], tips: SF_FRYSER[2], kilde: 'regel' };
+            if (datoType(item) === 'fr') return { ok: FR_REGEL[0], vurder: FR_REGEL[1], tips: FR_REGEL[2], kilde: 'regel' };
             return { ok: kat[0], vurder: kat[1], tips: kat[2], kilde: 'regel' };
         }
 
@@ -2183,6 +2275,13 @@
             const d = holdbarDatoer(item);
             if (!d) return '';
             const { r } = d;
+            if (datoType(item) === 'fr') {
+                const fryst = `Fryst ${formatDateNo(item.expiryDate)}`;
+                if (st.code === 'utgatt') return `${fryst} · utgått fra ${formatDateNo(d.utgattFra)}`;
+                const godTil = formatDateNo(d.okTil || item.expiryDate);
+                // Når varen er OK, står «Fryst …» alt på merket
+                return st.code === 'ok' ? `God til ${godTil}` : `${fryst} · god til ${godTil}`;
+            }
             if (st.code === 'utgatt') return `Utgått fra ${formatDateNo(d.utgattFra)}`;
             if (r.ok === 0 && r.vurder === 0) return '';
             const deler = [];
@@ -2197,6 +2296,17 @@
             const r = holdbarRegel(item);
             const d = holdbarDatoer(item);
             let t;
+            if (datoType(item) === 'fr') {
+                const trygg = 'blir ikke utrygg så lenge den har vært frosset';
+                if (d) {
+                    t = `Fryst: god til ${formatDateNo(d.okTil || item.expiryDate)} (${alderTekst(r.ok)} i fryseren), `
+                        + (r.vurder === null ? trygg : `utgått fra ${formatDateNo(d.utgattFra)}`);
+                } else {
+                    t = `Fryst: god i ${alderTekst(r.ok)} fra innfrysingen` + (r.vurder === null ? `, ${trygg}` : '');
+                }
+                const venterFr = r.kilde === 'regel' && synkOppsett() ? ' Claude på HA-boksen vurderer lagringstiden etter synk.' : '';
+                return `${t} (${r.kilde === 'claude' ? 'vurdert av Claude' : 'regel for fryst mat'}). ${r.tips}${venterFr}`;
+            }
             if (r.ok === 0 && r.vurder === 0) {
                 t = d ? `Utgått fra ${formatDateNo(d.utgattFra)} (dagen etter datoen)` : 'Utgått dagen etter datoen';
             } else if (d) {
@@ -2231,6 +2341,29 @@
             const exp = new Date(parts[0], parts[1] - 1, parts[2]);
             const diffDays = Math.round((exp - today) / 86400000);
             const sf = item.dateKind === 'sf';
+
+            // Fryst dato: regnes fra «god til» = innfrysing + lagringstid. Over den: «vurder» (trygg, men dårligere),
+            // eller «utgått» hvis Claude har satt en grense. Samme som vurder_status i beredskap_lager.py.
+            if (datoType(item) === 'fr') {
+                const r = holdbarRegel(item);
+                const god = new Date(parts[0], parts[1] - 1, parts[2] + r.ok);
+                const dager = Math.round((god - today) / 86400000);
+                if (dager > SOON_DAYS) {
+                    return { code: 'ok', label: `Fryst ${formatDateNo(expiryDate)}`, badgeClass: 'badge-ok', cardClass: '',
+                             days: dager, rank: 4, tips: '' };
+                }
+                if (dager >= 0) {
+                    return { code: 'soon', label: dager === 0 ? 'Bruk i dag' : `Bruk innen ${dager} dager`, badgeClass: 'badge-soon',
+                             cardClass: 'status-soon', days: dager, rank: 2, tips: '' };
+                }
+                const over = -dager;
+                if (r.vurder === null || over <= r.vurder - r.ok) {
+                    return { code: 'vurder', label: `Over lagringstid (${alderTekst(over)})`, badgeClass: 'badge-vurder',
+                             cardClass: 'status-vurder', days: dager, rank: 1, tips: r.tips, kilde: r.kilde };
+                }
+                return { code: 'utgatt', label: `Utgått (${alderTekst(over)} over)`, badgeClass: 'badge-expired',
+                         cardClass: 'status-expired', days: dager, rank: 0, tips: r.tips, kilde: r.kilde };
+            }
 
             if (diffDays < 0) {
                 const over = -diffDays;
@@ -2348,7 +2481,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 const parsed = JSON.parse(cleanJson);
 
                 if (parsed.name) inputName.value = String(parsed.name).trim();
-                if (parsed.category && VALID_CATEGORIES.includes(parsed.category)) {
+                if (parsed.category && VALID_CATEGORIES.includes(parsed.category) && inputCategory.value !== 'Fryser') {
                     inputCategory.value = parsed.category;
                 }
                 if (Number(parsed.quantity) > 0) {
@@ -2680,7 +2813,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 inputNoExpiry.checked = !hasExpiry;
                 inputExpiry.disabled = !hasExpiry;
                 inputExpiry.value = item.expiryDate || '';
-                inputDateKind.value = item.dateKind === 'sf' ? 'sf' : 'bf';
+                inputDateKind.value = datoType(item);
                 inputLocation.value = item.location || '';
                 inputNotes.value = item.notes || '';
                 setPreviewImage(item.image || null);
@@ -2688,15 +2821,18 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 resetDatePhoto(item);
                 btnDeleteItem.classList.remove('hidden');
             } else {
-                document.getElementById('item-modal-title').textContent = 'Legg til ny vare';
+                // Fryser-modus: ny vare går i fryseren, med fryst dato (skannede varer får best før, se fillFromBarcode)
+                const fm = fryserModus();
+                document.getElementById('item-modal-title').textContent = fm ? 'Legg til i fryseren' : 'Legg til ny vare';
                 inputId.value = '';
-                inputCategory.value = 'Hermetikk';
+                inputCategory.value = fm ? 'Fryser' : 'Hermetikk';
                 inputQty.value = 1;
-                inputUnit.value = 'stk';
+                inputUnit.value = fm ? 'poser' : 'stk';
                 inputNoExpiry.checked = false;
                 inputExpiry.disabled = false;
                 inputExpiry.value = '';
-                inputDateKind.value = 'bf';
+                inputDateKind.value = fm ? 'fr' : 'bf';
+                if (fm) inputLocation.value = fm.sted || 'Fryser';
                 setPreviewImage(null);
                 showBarcodeLine('');
                 resetDatePhoto(null);
@@ -2711,6 +2847,10 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
         function oppdaterHoldbarLinje() {
             const linje = document.getElementById('holdbar-line');
             const harDato = !inputNoExpiry.checked && Boolean(inputExpiry.value);
+            const dk = inputDateKind.value;
+            document.getElementById('expiry-label').textContent = dk === 'fr' ? 'Fryst dato' : 'Utløpsdato';
+            document.getElementById('date-kind-help').textContent = dk === 'fr' ? 'Dagen den ble frosset'
+                : dk === 'sf' ? 'Siste forbruksdag: utgått dagen etter' : 'Best før: kan ofte brukes etter datoen';
             document.getElementById('date-kind-row').classList.toggle('hidden', inputNoExpiry.checked);
             if (!harDato) {
                 linje.textContent = '';
@@ -2839,7 +2979,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                     dateText: typeof x.dateText === 'string' ? x.dateText.slice(0, 200) : '',
                     aiStatus: typeof x.aiStatus === 'string' ? x.aiStatus : '',
                     aiText: typeof x.aiText === 'string' ? x.aiText.slice(0, 200) : '',
-                    dateKind: x.dateKind === 'sf' ? 'sf' : 'bf',
+                    dateKind: datoType(x),
                     holdbarhet: x.holdbarhet && typeof x.holdbarhet === 'object' ? x.holdbarhet : null,
                     createdAt: x.createdAt || Date.now(),
                     updatedAt: Date.now()
@@ -3006,7 +3146,7 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                     dateText: existing ? (existing.dateText || '') : '',
                     aiStatus: existing ? (existing.aiStatus || '') : '',
                     aiText: existing ? (existing.aiText || '') : '',
-                    dateKind: inputDateKind.value === 'sf' ? 'sf' : 'bf',
+                    dateKind: datoType({ dateKind: inputDateKind.value }),
                     // Claude sin vurdering følger med; den gjelder bare så lenge navn, kategori og datotype er like
                     holdbarhet: existing ? (existing.holdbarhet || null) : null,
                     createdAt: existing ? existing.createdAt : Date.now(),
@@ -3033,6 +3173,11 @@ Svar KUN med gyldig JSON (ingen markdown-kodeblokker) med følgende felter:
                 pendingIdentify = false;
                 await dbPut(item);
                 if (item.barcode) barcodeCacheSet(item.barcode, { name: item.name, category: item.category });
+                // Fryser-modus husker lagringsstedet (f.eks. «Fryser kjeller») til neste vare
+                const fm = fryserModus();
+                if (fm && !existing && item.category === 'Fryser' && item.location && item.location !== fm.sted) {
+                    settFryserModus({ ...fm, sted: item.location });
+                }
                 await refreshAll();
                 closeItemModal();
                 showToast((existing ? 'Vare oppdatert!' : 'Vare lagret!') + datoMelding, 'success');
@@ -3421,7 +3566,7 @@ self.addEventListener('fetch', (e) => {
                             onClick: async () => {
                                 existing.quantity = (Number(existing.quantity) || 0) + 1;
                                 existing.updatedAt = Date.now();
-                                if (parsed.expiry && !existing.expiryDate) {
+                                if (parsed.expiry && !existing.expiryDate && existing.dateKind !== 'fr') {
                                     existing.expiryDate = parsed.expiry;
                                     existing.dateKind = parsed.expiryKind === 'siste forbruksdag' ? 'sf' : 'bf';
                                 }
@@ -3442,6 +3587,11 @@ self.addEventListener('fetch', (e) => {
         async function fillFromBarcode(parsed) {
             const ean = parsed.ean;
             let extra = '';
+            // En ny skannet vare har datoen fra butikken på pakken, også i fryser-modus
+            if (!inputId.value && inputDateKind.value === 'fr' && !inputExpiry.value) {
+                inputDateKind.value = 'bf';
+                oppdaterHoldbarLinje();
+            }
             if (parsed.expiry) {
                 inputNoExpiry.checked = false;
                 inputExpiry.disabled = false;
@@ -3461,7 +3611,7 @@ self.addEventListener('fetch', (e) => {
                 }
                 if (!inputName.value.trim() || !inputId.value) inputName.value = info.name;
                 const kategori = info.category && VALID_CATEGORIES.includes(info.category) ? info.category : gjettKategori(info.name);
-                if (!inputId.value) inputCategory.value = kategori;
+                if (!inputId.value) inputCategory.value = fryserModus() ? 'Fryser' : kategori;
                 if (!info.category) barcodeCacheSet(ean, { category: kategori });
                 if (info.quantity && !inputNotes.value.trim()) inputNotes.value = info.quantity;
                 showToast(`${info.name} (${info.source})`, 'success');
@@ -3734,6 +3884,289 @@ self.addEventListener('fetch', (e) => {
             }
         }
 
+        // ---- fryser-modus (05.12.2026)
+        // {on, sted} i localStorage. Når den er på, får nye varer kategori Fryser, stedet (sist brukte fryser) og
+        // datotypen «Fryst dato». Skannede varer får best før, fordi pakken fra butikken har den datoen.
+
+        function fryserOppsett() {
+            try { const o = JSON.parse(localStorage.getItem(LS_FRYSER) || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; }
+        }
+
+        // {sted} når fryser-modus er på, ellers null
+        function fryserModus() {
+            const o = fryserOppsett();
+            return o.on ? { sted: String(o.sted || 'Fryser') } : null;
+        }
+
+        // o = {sted} slår på (og husker stedet), null slår av
+        function settFryserModus(o) {
+            const gammel = fryserOppsett();
+            const sted = String((o && o.sted) || gammel.sted || 'Fryser').slice(0, 80);
+            localStorage.setItem(LS_FRYSER, JSON.stringify({ on: Boolean(o), sted }));
+            visFryserModus();
+        }
+
+        function visFryserModus() {
+            const pa = Boolean(fryserModus());
+            const b = document.getElementById('btn-fryser-modus');
+            b.classList.toggle('is-on', pa);
+            b.setAttribute('aria-pressed', pa ? 'true' : 'false');
+        }
+
+        // ---- «Hva mangler jeg?» (05.12.2026)
+        // Appen synker først, så sender den oppdraget {type: 'mangler', id, personer, barn, dager, dyr} med webhooken.
+        // AppDaemon sender lageret til Claude på boksen og skriver svaret i beredskap-data/<nøkkel>/mangler.json:
+        // {status: 'jobber' | 'ferdig' | 'feilet', id, tid, husstand, resultat: {sammendrag, omrader, kjop}, feil}.
+        // localStorage: {vent: {id, start}, svar: siste ferdige, feil: {tekst, tid}, kjopt: {tid, ider}}.
+        const MANGLER_FRIST_MS = 16 * 60 * 1000;   // AppDaemon gir opp etter 15 min
+        let manglerTimer = null;
+
+        function manglerLagret() {
+            try { const o = JSON.parse(localStorage.getItem(LS_MANGLER) || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; }
+        }
+
+        function manglerLagre(o) {
+            localStorage.setItem(LS_MANGLER, JSON.stringify(o));
+        }
+
+        function manglerTall(v, std, lav, hoy) {
+            const n = Math.round(Number(v));
+            return v === '' || !Number.isFinite(n) ? std : Math.min(Math.max(n, lav), hoy);
+        }
+
+        function husstandLagret() {
+            let h = {};
+            try { h = JSON.parse(localStorage.getItem(LS_HUSSTAND) || '{}') || {}; } catch { h = {}; }
+            return { personer: manglerTall(h.personer, 1, 1, 20), barn: manglerTall(h.barn, 0, 0, 20),
+                     dager: manglerTall(h.dager, 7, 3, 30), dyr: String(h.dyr || '').slice(0, 120) };
+        }
+
+        function klokke(ms) {
+            return new Date(ms).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function dagMnd(ms) {
+            const d = new Date(ms);
+            return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`;
+        }
+
+        function visManglerStatus(tekst, feil = false) {
+            const el = document.getElementById('mangler-status');
+            el.textContent = tekst;
+            el.classList.toggle('hidden', !tekst);
+            el.style.color = feil ? 'var(--danger)' : '';
+        }
+
+        function visManglerSub() {
+            const s = manglerLagret();
+            const el = document.getElementById('mangler-sub');
+            if (s.vent) { el.textContent = 'Claude sjekker lageret …'; return; }
+            const r = s.svar && s.svar.resultat;
+            if (r) {
+                const kjop = Array.isArray(r.kjop) ? r.kjop : [];
+                const viktig = kjop.filter((k) => k.prioritet === 1).length;
+                const dato = dagMnd(s.svar.tid);
+                el.textContent = `Sjekket ${dato}: ${kjop.length} på innkjøpslista${viktig ? `, ${viktig} viktigst` : ''}`;
+                return;
+            }
+            el.textContent = 'Sjekk lageret mot rådene om egenberedskap';
+        }
+
+        function manglerTekstliste(r, kjopt) {
+            return (r.kjop || []).filter((k, i) => !kjopt.has(i))
+                .map((k) => `- ${k.vare}${k.mengde ? ` (${k.mengde})` : ''}`).join('\n');
+        }
+
+        function visManglerResultat() {
+            const s = manglerLagret();
+            const knapp = document.getElementById('btn-mangler-start');
+            const boks = document.getElementById('mangler-resultat');
+            if (s.vent) {
+                knapp.disabled = true;
+                knapp.textContent = 'Claude sjekker …';
+                visManglerStatus(`Claude sjekker lageret (startet ${klokke(s.vent.start)}). Det tar som regel 1–3 minutter. Du kan lukke appen, du får varsel.`);
+            } else {
+                knapp.disabled = false;
+                knapp.textContent = s.svar ? 'Sjekk på nytt' : 'Sjekk lageret';
+                if (s.feil) visManglerStatus(`Sjekken ${klokke(s.feil.tid)} feilet: ${s.feil.tekst}`, true);
+                else visManglerStatus('');
+            }
+            const r = s.svar && s.svar.resultat;
+            if (!r) { boks.classList.add('hidden'); boks.innerHTML = ''; return; }
+            const h = s.svar.husstand || {};
+            const kjop = Array.isArray(r.kjop) ? r.kjop : [];
+            const omrader = Array.isArray(r.omrader) ? r.omrader : [];
+            const kjopt = new Set(s.kjopt && s.kjopt.tid === s.svar.tid ? s.kjopt.ider : []);
+            const tid = `${dagMnd(s.svar.tid)} kl. ${klokke(s.svar.tid)}`;
+            const hvem = h.personer ? ` for ${h.personer} voksne${h.barn ? ` og ${h.barn} barn` : ''}, ${h.dager || 7} døgn` : '';
+            let html = `<p class="helper-text" style="margin:0;">Sjekket ${escapeHtml(tid)}${escapeHtml(hvem)}.</p>`;
+            if (r.sammendrag) html += `<p class="mangler-sammendrag">${escapeHtml(r.sammendrag)}</p>`;
+            if (kjop.length) {
+                const prioTekst = { 1: 'Viktigst', 2: 'Bør ha', 3: 'Fint å ha' };
+                html += `<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;"><h3>Innkjøpsliste</h3>`
+                    + `<button type="button" id="btn-mangler-kopier" class="link-btn">Kopier lista</button></div><div>`;
+                html += kjop.map((k, i) => `<label class="mangler-kjop${kjopt.has(i) ? ' kjopt' : ''}">`
+                    + `<input type="checkbox" data-kjop="${i}"${kjopt.has(i) ? ' checked' : ''}>`
+                    + `<span><span class="mangler-vare"><strong>${escapeHtml(k.vare)}</strong>${k.mengde ? ` · ${escapeHtml(k.mengde)}` : ''}</span>`
+                    + `<small>${escapeHtml(prioTekst[k.prioritet] || '')}${k.hvorfor ? ` · ${escapeHtml(k.hvorfor)}` : ''}</small></span></label>`).join('');
+                html += '</div>';
+            }
+            if (omrader.length) {
+                const klasse = { ok: 'badge-ok', lite: 'badge-soon', mangler: 'badge-expired' };
+                const navn = { ok: 'OK', lite: 'For lite', mangler: 'Mangler' };
+                html += '<h3>Områdene</h3><div>' + omrader.map((o) => `<div class="mangler-omrade">`
+                    + `<span class="badge ${klasse[o.status] || 'badge-none'}">${escapeHtml(navn[o.status] || o.status)}</span>`
+                    + `<span><strong>${escapeHtml(o.navn)}</strong>${o.tekst ? ` – ${escapeHtml(o.tekst)}` : ''}</span></div>`).join('') + '</div>';
+            }
+            html += '<p class="helper-text" style="margin:0;">Rådene er generelle. Husk egne medisiner og behov som ikke står i lageret.</p>';
+            boks.innerHTML = html;
+            boks.classList.remove('hidden');
+        }
+
+        async function hentManglerSvar(fortsett) {
+            clearTimeout(manglerTimer);
+            manglerTimer = null;
+            const o = synkOppsett();
+            if (!o) return;
+            const base = o.url.replace(/\/+$/, '');
+            try {
+                const res = await fetch(`${base}/local/beredskap-data/${encodeURIComponent(o.key)}/mangler.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (res.ok) {
+                    const m = await res.json();
+                    const s = manglerLagret();
+                    const vent = s.vent;
+                    const min = vent && m && (m.id === vent.id || Number(m.tid) >= vent.start);
+                    if (m && m.status === 'ferdig' && m.resultat && (min || (!vent && Number(m.tid) > Number((s.svar && s.svar.tid) || 0)))) {
+                        s.svar = m;      // også en sjekk startet fra en annen enhet: lageret er felles
+                        delete s.feil;
+                        if (min) delete s.vent;
+                        manglerLagre(s);
+                    } else if (m && m.status === 'feilet' && min) {
+                        s.feil = { tekst: String(m.feil || 'ukjent feil').slice(0, 200), tid: Number(m.tid) || Date.now() };
+                        delete s.vent;
+                        manglerLagre(s);
+                    }
+                }
+            } catch { /* uten nett: vis det som er lagret */ }
+            const s = manglerLagret();
+            if (s.vent && Date.now() - s.vent.start > MANGLER_FRIST_MS) {
+                s.feil = { tekst: 'Claude på boksen svarte ikke innen 15 minutter. Prøv igjen senere.', tid: Date.now() };
+                delete s.vent;
+                manglerLagre(s);
+            }
+            visManglerResultat();
+            visManglerSub();
+            const apen = !document.getElementById('mangler-modal').classList.contains('hidden');
+            if (fortsett && apen && manglerLagret().vent) manglerTimer = setTimeout(() => hentManglerSvar(true), 5000);
+        }
+
+        function openManglerModal() {
+            const h = husstandLagret();
+            document.getElementById('m-personer').value = h.personer;
+            document.getElementById('m-barn').value = h.barn;
+            document.getElementById('m-dager').value = String([3, 7, 14, 30].includes(h.dager) ? h.dager : 7);
+            document.getElementById('m-dyr').value = h.dyr;
+            document.getElementById('mangler-modal').classList.remove('hidden');
+            visManglerResultat();
+            if (synkOppsett()) hentManglerSvar(true);   // en ny vurdering kan ha kommet mens appen var lukket
+        }
+
+        function closeManglerModal() {
+            document.getElementById('mangler-modal').classList.add('hidden');
+            clearTimeout(manglerTimer);
+            manglerTimer = null;
+            visManglerSub();
+        }
+
+        async function startMangler() {
+            const o = synkOppsett();
+            if (!o) {
+                showToast('«Hva mangler jeg?» bruker Claude på HA-boksen. Sett opp synk under Innstillinger → Synk med HA.', 'info');
+                closeManglerModal();
+                openSettingsModal('synk');
+                return;
+            }
+            const h = {
+                personer: manglerTall(document.getElementById('m-personer').value, 1, 1, 20),
+                barn: manglerTall(document.getElementById('m-barn').value, 0, 0, 20),
+                dager: manglerTall(document.getElementById('m-dager').value, 7, 3, 30),
+                dyr: document.getElementById('m-dyr').value.trim().slice(0, 120)
+            };
+            localStorage.setItem(LS_HUSSTAND, JSON.stringify(h));
+            const knapp = document.getElementById('btn-mangler-start');
+            knapp.disabled = true;
+            visManglerStatus('Synker lageret med HA …');
+            try {
+                for (let i = 0; i < 20 && syncBusy; i++) await new Promise((r) => setTimeout(r, 500));
+                if (!(await syncNow({ stille: true }))) throw new Error(syncStatusText || 'synken feilet');
+                const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+                const base = o.url.replace(/\/+$/, '');
+                const res = await fetch(`${base}/api/webhook/beredskap_${encodeURIComponent(o.key)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ enhet: synkEnhet(), endringer: [], slettet: [], tid: Date.now(), oppdrag: { type: 'mangler', id, ...h } })
+                });
+                if (!res.ok) throw new Error(`HA svarte ${res.status}`);
+                const s = manglerLagret();
+                s.vent = { id, start: Date.now() };
+                delete s.feil;
+                manglerLagre(s);
+                visManglerResultat();
+                visManglerSub();
+                manglerTimer = setTimeout(() => hentManglerSvar(true), 8000);
+            } catch (err) {
+                knapp.disabled = false;
+                visManglerStatus(`Fikk ikke startet sjekken: ${err.message}`, true);
+            }
+        }
+
+        function bindFryserOgManglerEvents() {
+            document.getElementById('btn-fryser-modus').onclick = () => {
+                if (fryserModus()) {
+                    settFryserModus(null);
+                    showToast('Fryser-modus er av.', 'info');
+                } else {
+                    settFryserModus({ sted: fryserOppsett().sted || 'Fryser' });
+                    showToast('Fryser-modus: nye varer legges i fryseren med fryst dato. Skannede varer får best før.', 'success');
+                }
+            };
+            visFryserModus();
+            const modal = document.getElementById('mangler-modal');
+            document.getElementById('btn-mangler').onclick = openManglerModal;
+            document.getElementById('btn-close-mangler').onclick = closeManglerModal;
+            modal.onclick = (e) => { if (e.target === modal) closeManglerModal(); };
+            document.getElementById('btn-mangler-start').onclick = startMangler;
+            const boks = document.getElementById('mangler-resultat');
+            boks.onchange = (e) => {
+                const i = Number(e.target.dataset && e.target.dataset.kjop);
+                if (!Number.isInteger(i)) return;
+                const s = manglerLagret();
+                if (!s.svar) return;
+                const ider = new Set(s.kjopt && s.kjopt.tid === s.svar.tid ? s.kjopt.ider : []);
+                if (e.target.checked) ider.add(i); else ider.delete(i);
+                s.kjopt = { tid: s.svar.tid, ider: [...ider] };
+                manglerLagre(s);
+                e.target.closest('.mangler-kjop').classList.toggle('kjopt', e.target.checked);
+            };
+            boks.onclick = async (e) => {
+                if (e.target.id !== 'btn-mangler-kopier') return;
+                const s = manglerLagret();
+                if (!s.svar || !s.svar.resultat) return;
+                const tekst = manglerTekstliste(s.svar.resultat, new Set(s.kjopt && s.kjopt.tid === s.svar.tid ? s.kjopt.ider : []));
+                try {
+                    await navigator.clipboard.writeText(tekst || '(alt er kjøpt)');
+                    showToast('Innkjøpslista er kopiert.', 'success');
+                } catch {
+                    showToast('Fikk ikke kopiert. Merk teksten og kopier selv.', 'error');
+                }
+            };
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && manglerLagret().vent && synkOppsett()) hentManglerSvar(true);
+            });
+            visManglerSub();
+            if (manglerLagret().vent && synkOppsett()) hentManglerSvar(false);
+        }
+
         // ---- datofoto
 
         function resetDatePhoto(item) {
@@ -3813,7 +4246,9 @@ self.addEventListener('fetch', (e) => {
                         inputNoExpiry.checked = false;
                         inputExpiry.disabled = false;
                         inputExpiry.value = r.expiryDate;
-                        if (/siste/i.test(r.kind || '')) inputDateKind.value = 'sf';
+                        // En håndskrevet frysedato forblir «Fryst dato»
+                        if (inputDateKind.value === 'fr') { /* behold */ }
+                        else if (/siste/i.test(r.kind || '')) inputDateKind.value = 'sf';
                         else if (/best/i.test(r.kind || '')) inputDateKind.value = 'bf';
                         oppdaterHoldbarLinje();
                         status.textContent = `${r.kind || 'Dato'}: ${formatDateNo(r.expiryDate)}. Sjekk at det stemmer.`;
@@ -4202,6 +4637,7 @@ self.addEventListener('fetch', (e) => {
             bindHandbookEvents();
             bindScannerEvents();
             bindSyncEvents();
+            bindFryserOgManglerEvents();
             try {
                 await openDB();
                 await refreshAll();
